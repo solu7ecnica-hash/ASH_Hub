@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ringue - Seleção, Cenários e Áudios</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #090d16;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  #app_boxe {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100vh;
+    max-height: 765px;
+    background: #111827;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 2px solid #334155;
+  }
+
+  .tela-selecao {
+    flex: 1;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    background: radial-gradient(circle at top, #1e293b, #0f172a);
+    opacity: 1;
+    transition: opacity 0.45s ease;
+  }
+
+  .tela-selecao.fade-out {
+    opacity: 0;
+  }
+
+  .tela-selecao h2 {
+    font-size: 21px;
+    margin-bottom: 6px;
+  }
+
+  .tela-selecao p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+  }
+
+  .status-intro {
+    font-size: 12px;
+    color: #facc15;
+    min-height: 18px;
+    margin-bottom: 10px;
+  }
+
+  .box-ginga-intro {
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.75);
+    border: 2px solid #475569;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  #preview_ginga {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    display: block;
+    transform-origin: bottom center;
+  }
+
+  @keyframes gingaMiniatura {
+    0%, 100% {
+      transform: translateY(0px) rotate(-3deg) scaleX(1);
+    }
+    25% {
+      transform: translateY(-4px) rotate(2deg) scaleX(1.03);
+    }
+    50% {
+      transform: translateY(1px) rotate(3deg) scaleX(0.98);
+    }
+    75% {
+      transform: translateY(-4px) rotate(-2deg) scaleX(1.02);
+    }
+  }
+
+  .gingando {
+    animation: gingaMiniatura 0.65s ease-in-out infinite;
+  }
+
+  @keyframes balancoRingue {
+    0%, 100% {
+      transform: translateY(0px) rotate(-1.5deg);
+    }
+    50% {
+      transform: translateY(-3px) rotate(1.5deg);
+    }
+  }
+
+  .balancando-ringue {
+    transform-origin: bottom center;
+    animation: balancoRingue 0.7s ease-in-out infinite;
+  }
+
+  .grade-opcoes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .card-opcao {
+    background: #1e293b;
+    border: 2px solid #475569;
+    border-radius: 10px;
+    padding: 14px 10px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card-opcao:active {
+    border-color: #ef4444;
+    transform: scale(0.97);
+  }
+
+  .card-opcao.selecionado {
+    border-color: #facc15;
+    background-color: rgba(250, 204, 21, 0.16);
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+    transform: scale(1.03);
+  }
+
+  .card-opcao strong {
+    font-size: 15px;
+  }
+
+  .card-opcao span {
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+
+  .oculto {
+    display: none !important;
+  }
+
+  #area_jogo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  #ringue {
+    position: relative;
+    height: 80%;
+    width: 100%;
+    background-color: #1e293b;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+  }
+
+  #hud_topo {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 15;
+  }
+
+  .hud-linha-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge-hud {
+    background: rgba(0, 0, 0, 0.75);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    border-left: 3px solid #ef4444;
+  }
+
+  .acoes-topo {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-mini {
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .painel-vidas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.72);
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+  }
+
+  .bloco-vida {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .bloco-vida.direita {
+    align-items: flex-end;
+  }
+
+  .vida-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.4px;
+  }
+
+  .bloco-vida.direita .vida-cabecalho {
+    flex-direction: row-reverse;
+  }
+
+  .bulbo-vida {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ff8a8a, #dc2626 65%, #7f1d1d);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+    flex-shrink: 0;
+    transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+
+  .bulbo-vida.alerta {
+    background: radial-gradient(circle at 30% 30%, #fde047, #eab308 65%, #713f12);
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
+  }
+
+  .bulbo-vida.critico {
+    background: radial-gradient(circle at 30% 30%, #fca5a5, #ef4444 65%, #450a0a);
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.95);
+    transform: scale(1.1);
+  }
+
+  .trilho-vida {
+    width: 100%;
+    height: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid #475569;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .bloco-vida.direita .trilho-vida {
+    justify-content: flex-end;
+  }
+
+  .barra-vida {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #84cc16);
+    transition: width 0.2s ease-out, background 0.25s ease;
+  }
+
+  .barra-vida.alerta {
+    background: linear-gradient(90deg, #eab308, #facc15);
+  }
+
+  .barra-vida.critico {
+    background: linear-gradient(90deg, #dc2626, #ef4444);
+  }
+
+  .vs-tag {
+    font-size: 11px;
+    font-weight: bold;
+    color: #facc15;
+    padding: 0 2px;
+  }
+
+  #aviso_round {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.85);
+    border: 2px solid #facc15;
+    color: #facc15;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  #lutador_container {
+    position: absolute;
+    bottom: 160px;
+    left: 90px;
+    width: 130px;
+    height: 165px;
+    transition: left 0.35s ease-out, bottom 0.25s ease-out;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 15;
+    transform-origin: bottom center;
+    animation: balancoRingue 0.7s ease-in-out infinite;
+  }
+
+  #lutador_container.piroleta-ativa {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  #lutador_sprite {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+  }
+
+  #adversario_container {
+    position: absolute;
+    bottom: 160px;
+    right: 75px;
+    width: 130px;
+    height: 165px;
+    transition: left 0.35s ease-out, right 0.35s ease-out, bottom 0.25s ease-out;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 14;
+    transform-origin: bottom center;
+    animation: balancoRingue 0.7s ease-in-out infinite;
+  }
+
+  #adversario_sprite {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform: scaleX(-1);
+  }
+
+  #controles {
+    height: 20%;
+    min-height: 125px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: #141821;
+    border-top: 2px solid #334155;
+    z-index: 20;
+  }
+
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 34px);
+    gap: 3px;
+  }
+
+  .btn {
+    background: #2b3344;
+    border: 1px solid #52607a;
+    border-radius: 7px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .btn:active, .btn.ativo {
+    background: #ef4444;
+    border-color: #fca5a5;
+  }
+
+  .grupo-acoes {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-acao {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    font-size: 11px;
+  }
+
+  .btn-soco {
+    background: #dc2626;
+    border: 2px solid #f87171;
+  }
+
+  .btn-chute {
+    background: #2563eb;
+    border: 2px solid #93c5fd;
+  }
+
+  @keyframes estonteanteBalanco {
+    0%, 100% { transform: translateY(0) rotate(-6deg); opacity: 0.85; }
+    50% { transform: translateY(-4px) rotate(6deg); opacity: 0.65; }
+  }
+
+  .estonteante-ativo {
+    animation: estonteanteBalanco 0.35s ease-in-out infinite !important;
+    filter: drop-shadow(0 0 8px #ef4444);
+  }
+
+  #ringue.estonteante-alerta {
+    box-shadow: inset 0 0 45px rgba(239, 68, 68, 0.6);
+    filter: contrast(1.15) brightness(0.9);
+  }
+</style>
+</head>
+<body>
+<div id="app_boxe">
+
+  <!-- ETAPA 1: ESCOLHA DO LUTADOR -->
+  <div id="tela_lutador" class="tela-selecao">
+    <h2>1. Escolha seu Lutador</h2>
+    <p>Toque em um atleta para ver a ginga e ouvir a introdução</p>
+    <div id="status_intro" class="status-intro"></div>
+
+    <div class="box-ginga-intro">
+      <img id="preview_ginga" class="gingando" src="imagens/rocky_mini.png" alt="Miniatura do lutador">
+    </div>
+
+    <div class="grade-opcoes">
+      <button id="btn_lutador_rocky" class="card-opcao selecionado" onclick="selecionarLutador('rocky', this)">
+        <strong>ROCKY</strong>
+        <span>Calção Vermelho</span>
+      </button>
+      <button id="btn_lutador_jax" class="card-opcao" onclick="selecionarLutador('jax', this)">
+        <strong>JAX</strong>
+        <span>Calção Azul</span>
+      </button>
+      <button id="btn_lutador_kenji" class="card-opcao" onclick="selecionarLutador('kenji', this)">
+        <strong>KENJI</strong>
+        <span>Calção Amarelo</span>
+      </button>
+      <button id="btn_lutador_victor" class="card-opcao" onclick="selecionarLutador('victor', this)">
+        <strong>VICTOR</strong>
+        <span>Calção Preto</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ETAPA 2: ESCOLHA DO CENÁRIO -->
+  <div id="tela_cenario" class="tela-selecao oculto">
+    <h2>2. Escolha o Cenário</h2>
+    <p>Lutador: <strong id="nome_lutador_escolhido">-</strong></p>
+    <div class="grade-opcoes">
+      <button class="card-opcao" onclick="selecionarCenario('cenario_1')">
+        <strong>Nova York</strong>
+        <span>Arena Urbana</span>
+      </button>
+      <button class="card-opcao" onclick="selecionarCenario('cenario_2')">
+        <strong>Paris</strong>
+        <span>Ginásio Clássico</span>
+      </button>
+      <button class="card-opcao" onclick="selecionarCenario('cenario_3')">
+        <strong>Selva</strong>
+        <span>Tablado na Mata</span>
+      </button>
+      <button class="card-opcao" onclick="selecionarCenario('cenario_4')">
+        <strong>Tóquio</strong>
+        <span>Arena Tradicional</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TELA PRINCIPAL DO JOGO -->
+  <div id="area_jogo" class="oculto">
+    <div id="ringue">
+      <div id="hud_topo">
+        <div class="hud-linha-superior">
+          <div class="badge-hud">
+            <strong id="hud_cenario">-</strong> • <span id="status_id">-</span>
+          </div>
+          <div class="acoes-topo">
+            <button class="btn-mini" id="btn_som" onclick="alternarMudo()">Som: ON</button>
+            <button class="btn-mini" onclick="voltarSelecao()">Menu</button>
+          </div>
+        </div>
+
+        <div class="painel-vidas">
+          <div class="bloco-vida">
+            <div class="vida-cabecalho">
+              <span id="bulbo_jogador" class="bulbo-vida"></span>
+              <span id="hud_lutador">-</span>
+              <span id="texto_vida_jogador">100%</span>
+            </div>
+            <div class="trilho-vida">
+              <div id="barra_vida_jogador" class="barra-vida"></div>
+            </div>
+          </div>
+
+          <div class="vs-tag">VS</div>
+
+          <div class="bloco-vida direita">
+            <div class="vida-cabecalho">
+              <span id="bulbo_adversario" class="bulbo-vida"></span>
+              <span id="hud_adversario">-</span>
+              <span id="texto_vida_adversario">100%</span>
+            </div>
+            <div class="trilho-vida">
+              <div id="barra_vida_adversario" class="barra-vida"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="aviso_round" class="oculto">ROUND ONE - FIGHT!</div>
+
+      <div id="lutador_container">
+        <img
+          id="lutador_sprite"
+          src=""
+          alt="Lutador"
+          onerror="tratarErroSprite(this, lutadorAtual)"
+        >
+      </div>
+
+      <div id="adversario_container">
+        <img
+          id="adversario_sprite"
+          src=""
+          alt="Adversário"
+          onerror="tratarErroSprite(this, adversarioAtual)"
+        >
+      </div>
+    </div>
+
+    <div id="controles">
+      <div class="dpad">
+        <div></div>
+        <div class="btn" id="btn_cima">▲</div>
+        <div></div>
+        <div class="btn" id="btn_tras">◀</div>
+        <div></div>
+        <div class="btn" id="btn_frente">▶</div>
+        <div></div>
+        <div class="btn" id="btn_baixo">▼</div>
+        <div></div>
+      </div>
+
+      <div class="grupo-acoes">
+        <div class="btn btn-acao btn-soco" id="btn_soco">SOCO</div>
+        <div class="btn btn-acao btn-chute" id="btn_chute">CHUTE</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+(() => {
+  const audioIntro = new Audio("sons/intro_selecao.mp3");
+  audioIntro.loop = false;
+  audioIntro.volume = 0.7;
+
+  const audioLocucao = new Audio("sons/round_one_fight.mp3");
+  audioLocucao.loop = false;
+  audioLocucao.volume = 0.9;
+
+  const audioFundoLuta = new Audio("sons/fundo_luta.mp3");
+  audioFundoLuta.loop = true;
+  audioFundoLuta.volume = 0.4;
+
+  const audioDerrotaLoop = new Audio("sons/derrota_menu.mp3");
+  audioDerrotaLoop.loop = false;
+  audioDerrotaLoop.volume = 0.75;
+
+  const SONS_GOLPES = {
+    soco:       new Audio("sons/soco.mp3"),
+    gancho:     new Audio("sons/soco.mp3"),
+    cortafogo:  new Audio("sons/soco.mp3"),
+    chute:      new Audio("sons/chute.mp3"),
+    voadora:    new Audio("sons/voadora.mp3"),
+    rasteira:   new Audio("sons/rasteira.mp3"),
+    arremesso:  new Audio("sons/voadora.mp3")
+  };
+
+  Object.values(SONS_GOLPES).forEach((som) => {
+    som.volume = 0.85;
+  });
+
+  let mudoAtivo = false;
+  let derrotaMenuAtiva = false;
+  let timerTransicaoIntro = null;
+  let timerCorteIntro3s = null;
+  let aguardandoFimIntro = false;
+  let audioCtxWeb = null;
+
+  const VIDA_MAXIMA = 1000;
+  const LIMITE_TONTO = 4;
+  const DANO_SOCO_NORMAL = Number((VIDA_MAXIMA / 30).toFixed(2));
+  const DANO_CHUTE_NORMAL = 2;
+  const DANO_GANCHO = 5;
+  const DANO_CORTA_FOGO = 6;
+  const DANO_VOADORA = 5;
+  const DANO_RASTEIRA = 4;
+  const DANO_ARREMESSO = 5;
+  const DANO_ATAQUE_PIROLETA = 6;
+
+  let vidaJogador = VIDA_MAXIMA;
+  let vidaAdversario = VIDA_MAXIMA;
+  let tubosPerdidosJogador = 0;
+  let tubosVencidosAdversario = 0;
+  let danoSofridoNoRoundJogador = 0;
+  let pontuacaoJogador = 0;
+
+  const IMAGENS_MINI_LUTADORES = {
+    rocky:  "imagens/rocky_mini.png",
+    jax:    "imagens/jax_mini.png",
+    kenji:  "imagens/kenji_mini.png",
+    victor: "imagens/victor_mini.png"
+  };
+
+  const SEQUENCIA_CAPA = ["rocky", "jax", "kenji", "victor"];
+
+  const CENARIOS = {
+    cenario_1: {
+      id: "nova_york",
+      nome: "Nova York",
+      temRingGirls: true,
+      base: "imagens/cenario_nova_york.png",
+      variacoes: [
+        "imagens/cenario_nova_york_1.png",
+        "imagens/cenario_nova_york_2.png",
+        "imagens/cenario_nova_york_3.png"
+      ]
+    },
+    cenario_2: {
+      id: "paris",
+      nome: "Paris",
+      temRingGirls: true,
+      base: "imagens/cenario_paris.png",
+      variacoes: [
+        "imagens/cenario_paris_1.png",
+        "imagens/cenario_paris_2.png",
+        "imagens/cenario_paris_3.png"
+      ]
+    },
+    cenario_3: {
+      id: "selva",
+      nome: "Selva",
+      temRingGirls: false,
+      base: "imagens/cenario_selva.png",
+      variacoes: [
+        "imagens/cenario_selva_1.png",
+        "imagens/cenario_selva_2.png",
+        "imagens/cenario_selva_3.png"
+      ]
+    },
+    cenario_4: {
+      id: "tokyo",
+      nome: "Tóquio",
+      temRingGirls: true,
+      base: "imagens/cenario_tokyo.png",
+      variacoes: [
+        "imagens/cenario_tokyo_1.png",
+        "imagens/cenario_tokyo_2.png",
+        "imagens/cenario_tokyo_3.png"
+      ]
+    }
+  };
+
+  function criarSpritesLutador(prefixo) {
+    return {
+      parado_1:  `imagens/${prefixo}_parado_1.png`,
+      parado_2:  `imagens/${prefixo}_parado_2.png`,
+      andar_1:   `imagens/${prefixo}_andar_1.png`,
+      andar_2:   `imagens/${prefixo}_andar_2.png`,
+      abaixado:  `imagens/${prefixo}_abaixado.png`,
+      esquiva:   `imagens/${prefixo}_esquiva.png`,
+      pulo:      `imagens/${prefixo}_pulo.png`,
+      soco:      `imagens/${prefixo}_soco.png`,
+      gancho:    `imagens/${prefixo}_gancho.png`,
+      cortafogo: `imagens/${prefixo}_cortafogo.png`,
+      chute:     `imagens/${prefixo}_chute.png`,
+      voadora:   `imagens/${prefixo}_voadora.png`,
+      rasteira:  `imagens/${prefixo}_rasteira.png`,
+      arremesso: `imagens/${prefixo}_arremesso.png`,
+      vitoria:   `imagens/${prefixo}_vitoria.png`,
+      dano:      `imagens/${prefixo}_dano.png`,
+      caido:     `imagens/${prefixo}_caido.png`
+    };
+  }
+
+  const LUTADORES = {
+    rocky:  { id: "rocky",  prefixo: "rocky",  nome: "Rocky",  estado: "parado", sprites: criarSpritesLutador("rocky") },
+    jax:    { id: "jax",    prefixo: "jax",    nome: "Jax",    estado: "parado", sprites: criarSpritesLutador("jax") },
+    kenji:  { id: "kenji",  prefixo: "kenji",  nome: "Kenji",  estado: "parado", sprites: criarSpritesLutador("kenji") },
+    victor: { id: "victor", prefixo: "victor", nome: "Victor", estado: "parado", sprites: criarSpritesLutador("victor") }
+  };
+
+  let lutadorAtual = LUTADORES.rocky;
+  let cenarioAtual = CENARIOS.cenario_1;
+
+  let filaAdversarios = [];
+  let oponentesVencidosIds = [];
+  let indiceAdversarioAtual = 0;
+  let adversarioAtual = LUTADORES.jax;
+  let timerGingaAdversario = null;
+  let quadroGingaAdversario = 0;
+
+  const telaLutador        = document.getElementById("tela_lutador");
+  const telaCenario        = document.getElementById("tela_cenario");
+  const areaJogo           = document.getElementById("area_jogo");
+  const elRingue           = document.getElementById("ringue");
+  const elContainer        = document.getElementById("lutador_container");
+  const elSprite           = document.getElementById("lutador_sprite");
+  const elAdversarioCont   = document.getElementById("adversario_container");
+  const elAdversarioSprite = document.getElementById("adversario_sprite");
+  const elStatus           = document.getElementById("status_id");
+  const elPreviewGinga     = document.getElementById("preview_ginga");
+
+  let lutaIniciada = false;
+  let transicaoAtiva = false;
+  let timerFallbackRound = null;
+  let timerAnimacaoPlateia = null;
+  let indiceQuadroPlateia = 0;
+  const quadrosValidosCenario = new Map();
+
+  let piroletaAtiva = false;
+  let piroletaDirecaoHorizontal = null;
+  let piroletaDescendoAtaque = false;
+  let piroletaIntervaloAnim = null;
+
+  function obterAudioContextWeb() {
+    if (mudoAtivo) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtxWeb) {
+      audioCtxWeb = new Ctx();
+    }
+    if (audioCtxWeb.state === "suspended") {
+      audioCtxWeb.resume().catch(() => {});
+    }
+    return audioCtxWeb;
+  }
+
+  function tocarSomPuffWeb() {
+    if (mudoAtivo) return;
+    const ctx = obterAudioContextWeb();
+    if (!ctx) return;
+
+    const agora = ctx.currentTime;
+    const duracao = 0.24;
+    const bufferSize = Math.floor(ctx.sampleRate * duracao);
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = "bandpass";
+    filtro.frequency.setValueAtTime(520, agora);
+    filtro.frequency.exponentialRampToValueAtTime(140, agora + duracao);
+    filtro.Q.setValueAtTime(1.6, agora);
+
+    const ganho = ctx.createGain();
+    ganho.gain.setValueAtTime(0.001, agora);
+    ganho.gain.linearRampToValueAtTime(0.65, agora + 0.02);
+    ganho.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
+
+    noise.connect(filtro);
+    filtro.connect(ganho);
+    ganho.connect(ctx.destination);
+
+    noise.start(agora);
+    noise.stop(agora + duracao);
+  }
+
+  function tocarSomDeslizeWeb() {
+    if (mudoAtivo) return;
+    const ctx = obterAudioContextWeb();
+    if (!ctx) return;
+
+    const agora = ctx.currentTime;
+    const duracao = 0.42;
+
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(680, agora);
+    osc.frequency.exponentialRampToValueAtTime(190, agora + duracao);
+
+    const ganho = ctx.createGain();
+    ganho.gain.setValueAtTime(0.001, agora);
+    ganho.gain.linearRampToValueAtTime(0.26, agora + 0.04);
+    ganho.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
+
+    osc.connect(ganho);
+    ganho.connect(ctx.destination);
+
+    osc.start(agora);
+    osc.stop(agora + duracao);
+  }
+
+  function tocarSeguro(audioEl) {
+    if (!audioEl || mudoAtivo) return Promise.resolve(false);
+    audioEl.currentTime = 0;
+    return audioEl.play().then(() => true).catch(() => false);
+  }
+
+  function tocarSomGolpe(tipoGolpe) {
+    if (mudoAtivo) return;
+    const baseAudio = SONS_GOLPES[tipoGolpe] || SONS_GOLPES.soco;
+    if (!baseAudio) return;
+    const instancia = baseAudio.cloneNode();
+    instancia.volume = baseAudio.volume;
+    instancia.play().catch(() => {});
+  }
+
+  function pararAudio(audioEl) {
+    if (!audioEl) return;
+    audioEl.pause();
+    audioEl.currentTime = 0;
+  }
+
+  function pararTodosOsAudios() {
+    pararAudio(audioIntro);
+    pararAudio(audioLocucao);
+    pararAudio(audioFundoLuta);
+    pararAudio(audioDerrotaLoop);
+  }
+
+  function iniciarLoopDerrotaMenu() {
+    derrotaMenuAtiva = true;
+    pararAudio(audioIntro);
+    pararAudio(audioLocucao);
+    pararAudio(audioFundoLuta);
+    audioDerrotaLoop.loop = false;
+    audioDerrotaLoop.onended = () => {
+      derrotaMenuAtiva = false;
+    };
+    if (!mudoAtivo) {
+      tocarSeguro(audioDerrotaLoop);
+    }
+  }
+
+  function encerrarLoopDerrotaMenu() {
+    derrotaMenuAtiva = false;
+    audioDerrotaLoop.onended = null;
+    pararAudio(audioDerrotaLoop);
+  }
+
+  function cancelarTransicaoIntro() {
+    aguardandoFimIntro = false;
+    audioIntro.onended = null;
+    if (timerTransicaoIntro !== null) {
+      clearTimeout(timerTransicaoIntro);
+      timerTransicaoIntro = null;
+    }
+    if (timerCorteIntro3s !== null) {
+      clearTimeout(timerCorteIntro3s);
+      timerCorteIntro3s = null;
+    }
+  }
+
+  function irParaEscolhaCenario() {
+    if (!aguardandoFimIntro) return;
+    cancelarTransicaoIntro();
+    pararAudio(audioIntro);
+
+    const statusIntro = document.getElementById("status_intro");
+    if (statusIntro) statusIntro.textContent = "";
+
+    telaLutador.classList.add("fade-out");
+    setTimeout(() => {
+      telaLutador.classList.add("oculto");
+      telaLutador.classList.remove("fade-out");
+      const nomeEscolhidoEl = document.getElementById("nome_lutador_escolhido");
+      if (nomeEscolhidoEl) nomeEscolhidoEl.textContent = lutadorAtual.nome;
+      if (telaCenario) telaCenario.classList.remove("oculto");
+    }, 450);
+  }
+
+  function iniciarIntroESegurarAteFim() {
+    cancelarTransicaoIntro();
+    pararAudio(audioFundoLuta);
+    aguardandoFimIntro = true;
+
+    const statusIntro = document.getElementById("status_intro");
+
+    if (mudoAtivo) {
+      if (statusIntro) statusIntro.textContent = "Lutador selecionado! Indo para cenários...";
+      timerTransicaoIntro = setTimeout(irParaEscolhaCenario, 600);
+      return;
+    }
+
+    audioIntro.onended = () => {
+      irParaEscolhaCenario();
+    };
+
+    tocarSeguro(audioIntro).then((tocou) => {
+      if (!aguardandoFimIntro) return;
+      if (tocou) {
+        if (statusIntro) statusIntro.textContent = `${lutadorAtual.nome} selecionado! Introdução (3s)...`;
+        timerCorteIntro3s = setTimeout(() => {
+          pararAudio(audioIntro);
+          irParaEscolhaCenario();
+        }, 3000);
+        timerTransicaoIntro = setTimeout(irParaEscolhaCenario, 3150);
+      } else {
+        if (statusIntro) statusIntro.textContent = `${lutadorAtual.nome} selecionado! Avançando para cenários...`;
+        timerTransicaoIntro = setTimeout(irParaEscolhaCenario, 1500);
+      }
+    });
+  }
+
+  function alternarMudo() {
+    mudoAtivo = !mudoAtivo;
+    const btnSom = document.getElementById("btn_som");
+    if (btnSom) btnSom.textContent = mudoAtivo ? "Som: OFF" : "Som: ON";
+
+    if (mudoAtivo) {
+      pararTodosOsAudios();
+    } else if (derrotaMenuAtiva && areaJogo.classList.contains("oculto")) {
+      tocarSeguro(audioDerrotaLoop);
+    } else if (!areaJogo.classList.contains("oculto") && lutaIniciada) {
+      audioFundoLuta.play().catch(() => {});
+    } else if (aguardandoFimIntro) {
+      tocarSeguro(audioIntro);
+    }
+  }
+
+  function verificarImagemDisponivel(url, callback) {
+    if (!url) return callback(false);
+    const img = new Image();
+    img.onload = () => callback(true);
+    img.onerror = () => callback(false);
+    img.src = url;
+  }
+
+  function prepararQuadrosCenario(cenarioObj, aoPronto) {
+    const chave = cenarioObj.id;
+    if (quadrosValidosCenario.has(chave)) {
+      aoPronto(quadrosValidosCenario.get(chave));
+      return;
+    }
+
+    const candidatos = [cenarioObj.base, ...(cenarioObj.variacoes || [])].filter(Boolean);
+    const aprovados = [cenarioObj.base];
+    let pendentes = Math.max(0, candidatos.length - 1);
+
+    if (pendentes === 0) {
+      quadrosValidosCenario.set(chave, aprovados);
+      aoPronto(aprovados);
+      return;
+    }
+
+    candidatos.slice(1).forEach((url) => {
+      verificarImagemDisponivel(url, (ok) => {
+        if (ok && !aprovados.includes(url)) {
+          aprovados.push(url);
+        }
+        pendentes -= 1;
+        if (pendentes <= 0) {
+          quadrosValidosCenario.set(chave, aprovados);
+          aoPronto(aprovados);
+        }
+      });
+    });
+  }
+
+  function pararAnimacaoPlateia() {
+    if (timerAnimacaoPlateia !== null) {
+      clearInterval(timerAnimacaoPlateia);
+      timerAnimacaoPlateia = null;
+    }
+  }
+
+  function iniciarAnimacaoPlateia(cenarioObj, intervaloMs = 360) {
+    pararAnimacaoPlateia();
+    if (!elRingue || !cenarioObj) return;
+
+    elRingue.style.backgroundImage = `url('${cenarioObj.base}')`;
+    indiceQuadroPlateia = 0;
+
+    prepararQuadrosCenario(cenarioObj, (quadros) => {
+      if (!quadros || !quadros.length) return;
+      timerAnimacaoPlateia = setInterval(() => {
+        if (areaJogo.classList.contains("oculto")) return;
+        indiceQuadroPlateia = (indiceQuadroPlateia + 1) % quadros.length;
+        elRingue.style.backgroundImage = `url('${quadros[indiceQuadroPlateia]}')`;
+      }, intervaloMs);
+    });
+  }
+
+  function aplicarAlturaRingGirlDireita(alturaPx = 152) {
+    const imgDir = document.getElementById("img_rg_dir");
+    const rgDir = document.getElementById("rg_dir");
+    if (imgDir) {
+      imgDir.style.maxHeight = `${alturaPx}px`;
+      imgDir.style.height = `${alturaPx}px`;
+      imgDir.style.width = "auto";
+      imgDir.style.objectFit = "contain";
+    }
+    if (rgDir) {
+      rgDir.style.bottom = "162px";
+    }
+  }
+
+  function garantirCamadaRingGirls() {
+    let camada = document.getElementById("camada_ring_girls");
+    if (!camada && elRingue) {
+      camada = document.createElement("div");
+      camada.id = "camada_ring_girls";
+      camada.style.cssText = [
+        "position:absolute",
+        "inset:0",
+        "pointer-events:none",
+        "z-index:8",
+        "display:none",
+        "transition:opacity 0.3s ease"
+      ].join(";");
+
+      camada.innerHTML = `
+        <div id="rg_esq" style="position:absolute;left:18px;bottom:175px;display:flex;flex-direction:column;align-items:center;transition:transform 0.35s ease,opacity 0.35s ease;">
+          <div id="placa_rg_esq" style="background:#ffffff;color:#111111;border:2px solid #111111;padding:3px 8px;font-weight:900;font-size:11px;letter-spacing:0.6px;text-transform:uppercase;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,0.45);margin-bottom:4px;"></div>
+          <img id="img_rg_esq" src="imagens/ring_girl_esq.png" alt="Ring Girl Esquerda" style="max-height:110px;width:auto;object-fit:contain;" onerror="this.style.display='none'" />
+        </div>
+        <div id="rg_dir" style="position:absolute;right:18px;bottom:162px;display:flex;flex-direction:column;align-items:center;transition:transform 0.35s ease,opacity 0.35s ease;">
+          <div id="placa_rg_dir" style="background:#ffffff;color:#111111;border:2px solid #111111;padding:3px 8px;font-weight:900;font-size:11px;letter-spacing:0.6px;text-transform:uppercase;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,0.45);margin-bottom:4px;"></div>
+          <img id="img_rg_dir" src="imagens/ring_girl_dir.png" alt="Ring Girl Direita" style="max-height:152px;height:152px;width:auto;object-fit:contain;" onerror="this.style.display='none'" />
+        </div>
+      `;
+      elRingue.appendChild(camada);
+    }
+    aplicarAlturaRingGirlDireita(152);
+    return camada;
+  }
+
+  function exibirRingGirlsRound() {
+    const camada = garantirCamadaRingGirls();
+    if (!camada) return;
+
+    if (!cenarioAtual || !cenarioAtual.temRingGirls) {
+      camada.style.display = "none";
+      return;
+    }
+
+    aplicarAlturaRingGirlDireita(152);
+
+    const placaEsq = document.getElementById("placa_rg_esq");
+    const placaDir = document.getElementById("placa_rg_dir");
+    const rgEsq = document.getElementById("rg_esq");
+    const rgDir = document.getElementById("rg_dir");
+
+    if (placaEsq) placaEsq.textContent = lutadorAtual ? lutadorAtual.nome : "P1";
+    if (placaDir) placaDir.textContent = adversarioAtual ? adversarioAtual.nome : "CPU";
+
+    if (rgEsq) {
+      rgEsq.style.opacity = "1";
+      rgEsq.style.transform = "translateX(0)";
+    }
+    if (rgDir) {
+      rgDir.style.opacity = "1";
+      rgDir.style.transform = "translateX(0)";
+    }
+    camada.style.display = "block";
+    camada.style.opacity = "1";
+  }
+
+  function ocultarRingGirlsRound() {
+    const camada = document.getElementById("camada_ring_girls");
+    const rgEsq = document.getElementById("rg_esq");
+    const rgDir = document.getElementById("rg_dir");
+    if (!camada) return;
+
+    if (rgEsq) {
+      rgEsq.style.opacity = "0";
+      rgEsq.style.transform = "translateX(-45px)";
+    }
+    if (rgDir) {
+      rgDir.style.opacity = "0";
+      rgDir.style.transform = "translateX(45px)";
+    }
+    camada.style.opacity = "0";
+    setTimeout(() => {
+      if (!lutaIniciada && !areaJogo.classList.contains("oculto")) return;
+      camada.style.display = "none";
+    }, 350);
+  }
+
+  function atualizarHudPontuacao() {
+    const elPontos = document.getElementById("hud_pontuacao") || document.getElementById("pontuacao_valor");
+    if (elPontos) {
+      elPontos.textContent = String(pontuacaoJogador);
+    }
+  }
+
+  function adicionarPontos(pontos, motivo = "") {
+    const ganho = Math.max(0, Number(pontos) || 0);
+    if (ganho <= 0) return;
+    pontuacaoJogador += ganho;
+    atualizarHudPontuacao();
+    if (motivo) {
+      exibirAvisoTemporario(`+${ganho} PTS • ${motivo}`, 1200);
+    }
+  }
+
+  function exibirAvisoTemporario(texto, duracaoMs = 1400) {
+    const avisoEl = document.getElementById("aviso_round");
+    if (!avisoEl) return;
+    avisoEl.textContent = texto;
+    avisoEl.classList.remove("oculto");
+    setTimeout(() => {
+      if (!lutaIniciada || avisoEl.textContent === texto) {
+        avisoEl.classList.add("oculto");
+      }
+    }, duracaoMs);
+  }
+
+  function atualizarBulbosVida() {
+    const pctJogador = Math.max(0, Math.min(100, Math.round((vidaJogador / VIDA_MAXIMA) * 100)));
+    const pctAdversario = Math.max(0, Math.min(100, Math.round((vidaAdversario / VIDA_MAXIMA) * 100)));
+
+    const barraJ = document.getElementById("barra_vida_jogador");
+    const txtJ = document.getElementById("texto_vida_jogador");
+    const bulboJ = document.getElementById("bulbo_jogador");
+
+    const barraA = document.getElementById("barra_vida_adversario");
+    const txtA = document.getElementById("texto_vida_adversario");
+    const bulboA = document.getElementById("bulbo_adversario");
+
+    if (barraJ) barraJ.style.width = `${pctJogador}%`;
+    if (txtJ) txtJ.textContent = `${pctJogador}%`;
+
+    if (barraA) barraA.style.width = `${pctAdversario}%`;
+    if (txtA) txtA.textContent = `${pctAdversario}%`;
+
+    [barraJ, bulboJ].forEach((el) => {
+      if (!el) return;
+      el.classList.remove("alerta", "critico");
+      if (pctJogador <= 25) el.classList.add("critico");
+      else if (pctJogador <= 55) el.classList.add("alerta");
+    });
+
+    [barraA, bulboA].forEach((el) => {
+      if (!el) return;
+      el.classList.remove("alerta", "critico");
+      if (pctAdversario <= 25) el.classList.add("critico");
+      else if (pctAdversario <= 55) el.classList.add("alerta");
+    });
+  }
+
+  function atualizarEstadoTonto() {
+    const jogadorTonto = vidaJogador > 0 && vidaJogador <= LIMITE_TONTO;
+    const adversarioTonto = vidaAdversario > 0 && vidaAdversario <= LIMITE_TONTO;
+
+    if (elContainer) {
+      elContainer.classList.toggle("estonteante-ativo", jogadorTonto);
+    }
+    if (elAdversarioCont) {
+      elAdversarioCont.classList.toggle("estonteante-ativo", adversarioTonto);
+    }
+
+    if (elRingue) {
+      if (jogadorTonto || adversarioTonto) {
+        elRingue.classList.add("estonteante-alerta");
+      } else {
+        elRingue.classList.remove("estonteante-alerta");
+      }
+    }
+  }
+
+  function resetarTuboJogador() {
+    vidaJogador = VIDA_MAXIMA;
+    danoSofridoNoRoundJogador = 0;
+    atualizarBulbosVida();
+    atualizarEstadoTonto();
+  }
+
+  function resetarTuboAdversario() {
+    vidaAdversario = VIDA_MAXIMA;
+    atualizarBulbosVida();
+    atualizarEstadoTonto();
+  }
+
+  function resetarVidasLuta() {
+    tubosPerdidosJogador = 0;
+    tubosVencidosAdversario = 0;
+    resetarTuboJogador();
+    resetarTuboAdversario();
+  }
+
+  function tratarTuboJogadorZerado() {
+    limparEstadoPiroleta();
+    tubosPerdidosJogador += 1;
+    lutaIniciada = false;
+    pararIAInimiga();
+    pararRotinaCaminhada();
+
+    if (tubosPerdidosJogador >= 2) {
+      exibirAvisoTemporario("GAME OVER — 2 TUBOS PERDIDOS", 1500);
+      setTimeout(() => {
+        voltarSelecao({ comDerrotaLoop: true });
+      }, 1500);
+      return;
+    }
+
+    exibirAvisoTemporario(`TUBO PERDIDO (${tubosPerdidosJogador}/2)`, 1200);
+    setTimeout(() => {
+      if (areaJogo.classList.contains("oculto") || transicaoAtiva) return;
+      resetarTuboJogador();
+      lutaIniciada = true;
+      iniciarIAInimiga();
+      atualizarMovimento();
+    }, 1200);
+  }
+
+  function tratarTuboAdversarioZerado() {
+    limparEstadoPiroleta();
+    tubosVencidosAdversario += 1;
+    lutaIniciada = false;
+    pararIAInimiga();
+    pararRotinaCaminhada();
+
+    const ehPerfect = danoSofridoNoRoundJogador === 0;
+    const bonusTubo = ehPerfect ? 500 : 250;
+    adicionarPontos(bonusTubo, ehPerfect ? "PERFECT!" : "TUBO VENCIDO");
+
+    if (tubosVencidosAdversario < 2) {
+      setTimeout(() => {
+        if (areaJogo.classList.contains("oculto") || transicaoAtiva) return;
+        resetarTuboAdversario();
+        resetarTuboJogador();
+        lutaIniciada = true;
+        iniciarIAInimiga();
+        atualizarMovimento();
+      }, 1100);
+      return;
+    }
+
+    adicionarPontos(1000, "OPONENTE DERROTADO");
+    if (!oponentesVencidosIds.includes(adversarioAtual.id)) {
+      oponentesVencidosIds.push(adversarioAtual.id);
+    }
+
+    setTimeout(() => {
+      if (areaJogo.classList.contains("oculto")) return;
+      iniciarTransicaoEntreAdversarios(ehPerfect);
+    }, 850);
+  }
+
+  function aplicarDano(valorDano, alvo = "adversario") {
+    if (areaJogo.classList.contains("oculto") || transicaoAtiva) return 0;
+    const dano = Math.max(0, Number(valorDano) || 0);
+
+    if (alvo === "jogador") {
+      if (vidaJogador <= 0) return 0;
+      vidaJogador = Math.max(0, Number((vidaJogador - dano).toFixed(2)));
+      danoSofridoNoRoundJogador += dano;
+      atualizarBulbosVida();
+      atualizarEstadoTonto();
+      if (vidaJogador <= 0) {
+        tratarTuboJogadorZerado();
+      }
+      return vidaJogador;
+    }
+
+    if (vidaAdversario <= 0) return 0;
+    vidaAdversario = Math.max(0, Number((vidaAdversario - dano).toFixed(2)));
+    atualizarBulbosVida();
+    atualizarEstadoTonto();
+    if (vidaAdversario <= 0) {
+      tratarTuboAdversarioZerado();
+    }
+    return vidaAdversario;
+  }
+
+  function reagirDanoNormal(alvo = adversarioAtual) {
+    if (!alvo || !alvo.sprites || alvo.estado === "caido") return;
+    alvo.estado = "tomando_dano";
+
+    const ehAdversario = alvo.id === adversarioAtual.id;
+    const imgAlvo = ehAdversario ? elAdversarioSprite : elSprite;
+
+    imgAlvo.dataset.fallbackTentado = "";
+    imgAlvo.src = alvo.sprites.dano || alvo.sprites.parado_1;
+    imgAlvo.style.transform = ehAdversario ? "scaleX(-1)" : "scaleX(1)";
+
+    setTimeout(() => {
+      if (areaJogo.classList.contains("oculto")) return;
+      if (alvo.estado === "tomando_dano") {
+        alvo.estado = "parado";
+        imgAlvo.dataset.fallbackTentado = "";
+        imgAlvo.src = alvo.sprites.parado_1;
+      }
+    }, 320);
+  }
+
+  function derrubarEmCaido(alvo = adversarioAtual, distanciaEmpurrao = 55, sentidoEmpurrao = 1, duracaoCaidoMs = 950) {
+    if (!alvo || !alvo.sprites) return;
+    alvo.estado = "caido";
+
+    const ehAdversario = alvo.id === adversarioAtual.id;
+    const imgAlvo = ehAdversario ? elAdversarioSprite : elSprite;
+    const contAlvo = ehAdversario ? elAdversarioCont : elContainer;
+
+    imgAlvo.dataset.fallbackTentado = "";
+    imgAlvo.src = alvo.sprites.caido || alvo.sprites.dano || alvo.sprites.parado_1;
+    imgAlvo.style.transform = ehAdversario ? "scaleX(-1)" : "scaleX(1)";
+
+    if (ehAdversario && contAlvo) {
+      const atualX = sincronizarPosXAdversario();
+      const maxLeft = Math.max(15, (elRingue.clientWidth || 430) - (contAlvo.offsetWidth || 130) - 15);
+      iaPosX = Math.max(15, Math.min(maxLeft, atualX + (distanciaEmpurrao * sentidoEmpurrao)));
+      contAlvo.style.left = `${iaPosX}px`;
+    } else if (!ehAdversario && contAlvo) {
+      posX = limitarPosXNoRingue(posX + (distanciaEmpurrao * sentidoEmpurrao), contAlvo.offsetWidth || 130);
+      contAlvo.style.left = `${posX}px`;
+    }
+
+    if (contAlvo) {
+      contAlvo.style.bottom = "132px";
+    }
+    if (elStatus) {
+      elStatus.textContent = `${alvo.prefixo}_caido`;
+    }
+
+    setTimeout(() => {
+      if (areaJogo.classList.contains("oculto")) return;
+      if (contAlvo) contAlvo.style.bottom = "160px";
+      alvo.estado = "parado";
+      imgAlvo.dataset.fallbackTentado = "";
+      imgAlvo.src = alvo.sprites.parado_1;
+      if (!ehAdversario && !estadoMovimentoEspecial && !bloqueado && !piroletaAtiva && lutaIniciada) {
+        atualizarMovimento();
+      }
+    }, duracaoCaidoMs);
+  }
+
+  function reagirRasteira(alvo = adversarioAtual) {
+    derrubarEmCaido(alvo, 24, alvo && alvo.id === adversarioAtual.id ? (jogadorViradoDireita ? 1 : -1) : 1, 950);
+  }
+
+  function garantirOverlayTransicao() {
+    let overlay = document.getElementById("overlay_transicao_lutador");
+    if (!overlay && elRingue) {
+      overlay = document.createElement("div");
+      overlay.id = "overlay_transicao_lutador";
+      overlay.style.cssText = [
+        "position:absolute",
+        "inset:0",
+        "z-index:25",
+        "display:none",
+        "background:rgba(10,12,18,0.88)",
+        "color:#ffffff",
+        "padding:16px",
+        "box-sizing:border-box",
+        "flex-direction:column",
+        "justify-content:space-between"
+      ].join(";");
+
+      overlay.innerHTML = `
+        <div style="text-align:center;">
+          <div id="transicao_titulo" style="font-size:16px;font-weight:900;letter-spacing:1px;color:#ffd54f;">DESAFIO VENCIDO!</div>
+          <div id="transicao_subtitulo" style="font-size:12px;opacity:0.9;margin-top:2px;"></div>
+        </div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex:1;padding:12px 4px;">
+          <div id="transicao_vencedor_box" style="display:flex;flex-direction:column;align-items:center;width:45%;">
+            <img id="transicao_vencedor_img" src="" alt="Lutador Vencedor" style="max-height:175px;width:auto;object-fit:contain;" />
+            <div id="transicao_vencedor_nome" style="margin-top:6px;font-weight:800;font-size:13px;"></div>
+          </div>
+          <div id="transicao_fita_box" style="position:relative;display:flex;flex-direction:column;gap:8px;width:52%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:10px;">
+            <img id="transicao_luva_img" src="imagens/luva_boxe.png" alt="Luva de Boxe" style="position:absolute;left:-38px;top:14px;width:46px;height:46px;object-fit:contain;z-index:30;transition:transform 0.55s cubic-bezier(0.22,1,0.36,1),top 0.75s ease-in-out,left 0.55s cubic-bezier(0.22,1,0.36,1);" onerror="this.style.opacity='0.85'" />
+            <div id="transicao_lista_oponentes" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+        <div id="transicao_proximo_banner" style="text-align:center;font-size:12px;font-weight:700;padding:8px;background:rgba(255,213,79,0.14);border-radius:6px;"></div>
+      `;
+      elRingue.appendChild(overlay);
+    }
+    return overlay;
+  }
+
+  function iniciarTransicaoEntreAdversarios(tevePerfect = false) {
+    transicaoAtiva = true;
+    pararIAInimiga();
+    pararRotinaCaminhada();
+
+    const temProximo = indiceAdversarioAtual + 1 < filaAdversarios.length;
+    const proximoAdv = temProximo ? filaAdversarios[indiceAdversarioAtual + 1] : null;
+
+    const overlay = garantirOverlayTransicao();
+    const tituloEl = document.getElementById("transicao_titulo");
+    const subtituloEl = document.getElementById("transicao_subtitulo");
+    const imgVencedor = document.getElementById("transicao_vencedor_img");
+    const nomeVencedor = document.getElementById("transicao_vencedor_nome");
+    const listaEl = document.getElementById("transicao_lista_oponentes");
+    const luvaEl = document.getElementById("transicao_luva_img");
+    const bannerProx = document.getElementById("transicao_proximo_banner");
+
+    if (tituloEl) {
+      tituloEl.textContent = tevePerfect ? "VITÓRIA • PERFECT!" : "DESAFIO CONCLUÍDO!";
+    }
+    if (subtituloEl) {
+      subtituloEl.textContent = `Pontuação: ${pontuacaoJogador} pts • ${adversarioAtual.nome} dominado`;
+    }
+    if (imgVencedor) {
+      imgVencedor.onerror = () => {
+        imgVencedor.onerror = null;
+        imgVencedor.src = lutadorAtual.sprites.parado_1;
+      };
+      imgVencedor.src = lutadorAtual.sprites.vitoria || lutadorAtual.sprites.parado_1;
+    }
+    if (nomeVencedor) {
+      nomeVencedor.textContent = `${lutadorAtual.nome} • CAMPEÃO`;
+    }
+
+    const ordemExibicao = [
+      adversarioAtual,
+      ...filaAdversarios.slice(indiceAdversarioAtual + 1)
+    ];
+
+    if (listaEl) {
+      listaEl.innerHTML = "";
+      ordemExibicao.forEach((op, idx) => {
+        const card = document.createElement("div");
+        card.id = `card_fita_${op.id}`;
+        card.style.cssText = "display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;background:rgba(0,0,0,0.45);transition:transform 0.3s ease,box-shadow 0.3s ease;";
+
+        const thumb = document.createElement("img");
+        thumb.id = `thumb_fita_${op.id}`;
+        thumb.src = IMAGENS_MINI_LUTADORES[op.id] || op.sprites.parado_1;
+        thumb.alt = op.nome;
+        thumb.style.cssText = "width:42px;height:42px;object-fit:cover;border-radius:4px;transition:filter 0.35s ease,transform 0.35s ease;";
+        thumb.onerror = () => {
+          thumb.src = op.sprites.parado_1;
+        };
+
+        const rotulo = document.createElement("span");
+        rotulo.textContent = idx === 0 ? `${op.nome} (Vencido)` : op.nome;
+        rotulo.style.cssText = "font-size:12px;font-weight:700;";
+
+        card.appendChild(thumb);
+        card.appendChild(rotulo);
+        listaEl.appendChild(card);
+      });
+    }
+
+    if (bannerProx) {
+      bannerProx.textContent = temProximo
+        ? `Próximo desafio: ${proximoAdv.nome}`
+        : "Torneio concluído! Retornando à seleção...";
+    }
+
+    if (overlay) {
+      overlay.style.display = "flex";
+    }
+
+    if (luvaEl) {
+      luvaEl.style.top = "14px";
+      luvaEl.style.left = "-42px";
+      luvaEl.style.transform = "scale(1)";
+
+      setTimeout(() => {
+        luvaEl.style.left = "4px";
+        luvaEl.style.transform = "scale(1.18)";
+        tocarSomPuffWeb();
+
+        const thumbVencido = document.getElementById(`thumb_fita_${adversarioAtual.id}`);
+        if (thumbVencido) {
+          thumbVencido.style.filter = "grayscale(100%) contrast(1.25)";
+          thumbVencido.style.transform = "scale(0.94)";
+        }
+      }, 650);
+
+      setTimeout(() => {
+        luvaEl.style.transform = "scale(0.98)";
+        luvaEl.style.left = "8px";
+        if (ordemExibicao.length > 1) {
+          luvaEl.style.top = "66px";
+          tocarSomDeslizeWeb();
+        }
+        const proximoCard = ordemExibicao.length > 1 ? document.getElementById(`card_fita_${ordemExibicao[1].id}`) : null;
+        if (proximoCard) {
+          proximoCard.style.boxShadow = "0 0 10px rgba(255,213,79,0.55)";
+          proximoCard.style.transform = "scale(1.03)";
+        }
+      }, 1550);
+
+      setTimeout(() => {
+        luvaEl.style.left = "-36px";
+        luvaEl.style.transform = "scale(1.1)";
+      }, 2550);
+    }
+
+    setTimeout(() => {
+      if (overlay) overlay.style.display = "none";
+      transicaoAtiva = false;
+
+      if (temProximo) {
+        tubosPerdidosJogador = 0;
+        tubosVencidosAdversario = 0;
+        resetarTuboJogador();
+        proximoAdversarioNaSequencia();
+        iniciarSonsDaLuta();
+      } else {
+        voltarSelecao({ comDerrotaLoop: false });
+      }
+    }, 3900);
+  }
+
+  function montarSequenciaAdversarios(idJogadorEscolhido) {
+    const idsAdversarios = SEQUENCIA_CAPA.filter((id) => id !== idJogadorEscolhido);
+    filaAdversarios = idsAdversarios.map((id) => ({ ...LUTADORES[id], estado: "parado" }));
+    oponentesVencidosIds = [];
+    indiceAdversarioAtual = 0;
+    adversarioAtual = filaAdversarios[0] || LUTADORES.jax;
+  }
+
+  function pararGingaAdversario() {
+    if (timerGingaAdversario !== null) {
+      clearInterval(timerGingaAdversario);
+      timerGingaAdversario = null;
+    }
+  }
+
+  function iniciarGingaAdversario() {
+    pararGingaAdversario();
+    if (!adversarioAtual || !adversarioAtual.sprites) return;
+
+    const frames = [adversarioAtual.sprites.parado_1, adversarioAtual.sprites.parado_2];
+    quadroGingaAdversario = 0;
+    elAdversarioSprite.dataset.fallbackTentado = "";
+    elAdversarioSprite.src = frames[0];
+    const hudAdv = document.getElementById("hud_adversario");
+    if (hudAdv) hudAdv.textContent = adversarioAtual.nome;
+
+    timerGingaAdversario = setInterval(() => {
+      if (areaJogo.classList.contains("oculto") || transicaoAtiva) return;
+      if (adversarioAtual.estado === "caido" || adversarioAtual.estado === "tomando_dano") return;
+      quadroGingaAdversario = (quadroGingaAdversario + 1) % 2;
+      elAdversarioSprite.dataset.fallbackTentado = "";
+      elAdversarioSprite.src = frames[quadroGingaAdversario];
+    }, 420);
+  }
+
+  function carregarAdversarioDaSequencia(novoIndice) {
+    if (!filaAdversarios.length) return;
+    indiceAdversarioAtual = ((novoIndice % filaAdversarios.length) + filaAdversarios.length) % filaAdversarios.length;
+    adversarioAtual = filaAdversarios[indiceAdversarioAtual];
+    adversarioAtual.estado = "parado";
+    resetarTuboAdversario();
+    elAdversarioCont.style.left = "auto";
+    elAdversarioCont.style.right = "75px";
+    elAdversarioCont.style.bottom = "160px";
+    elAdversarioSprite.style.transform = "scaleX(-1)";
+    iniciarGingaAdversario();
+    if (lutaIniciada && !areaJogo.classList.contains("oculto")) {
+      iniciarIAInimiga();
+    }
+  }
+
+  function proximoAdversarioNaSequencia() {
+    carregarAdversarioDaSequencia(indiceAdversarioAtual + 1);
+  }
+
+  function marcarBotaoLutador(chaveLutador, botaoClicado = null) {
+    if (!telaLutador) return;
+    const botoes = telaLutador.querySelectorAll(".card-opcao");
+    botoes.forEach((btn) => {
+      const correspondeAoId = btn.id === `btn_lutador_${chaveLutador}`;
+      const correspondeAoClique = botaoClicado && btn === botaoClicado;
+      btn.classList.toggle("selecionado", Boolean(correspondeAoId || correspondeAoClique));
+    });
+  }
+
+  function mostrarMiniaturaGingando(chaveLutador) {
+    if (!elPreviewGinga) return;
+    const caminhoMini = IMAGENS_MINI_LUTADORES[chaveLutador] || IMAGENS_MINI_LUTADORES.rocky;
+    elPreviewGinga.classList.remove("gingando");
+    elPreviewGinga.src = caminhoMini;
+    elPreviewGinga.alt = `Miniatura ${chaveLutador}`;
+    void elPreviewGinga.offsetWidth;
+    elPreviewGinga.classList.add("gingando");
+  }
+
+  function selecionarLutador(chaveLutador, botaoClicado = null) {
+    encerrarLoopDerrotaMenu();
+    lutadorAtual = LUTADORES[chaveLutador] || LUTADORES.rocky;
+    montarSequenciaAdversarios(lutadorAtual.id);
+    marcarBotaoLutador(lutadorAtual.id, botaoClicado);
+    mostrarMiniaturaGingando(lutadorAtual.id);
+    elSprite.dataset.fallbackTentado = "";
+    const nomeEscolhidoEl = document.getElementById("nome_lutador_escolhido");
+    if (nomeEscolhidoEl) nomeEscolhidoEl.textContent = lutadorAtual.nome;
+    iniciarIntroESegurarAteFim();
+  }
+
+  function selecionarCenario(chaveCenario) {
+    cancelarTransicaoIntro();
+    encerrarLoopDerrotaMenu();
+    transicaoAtiva = false;
+    cenarioAtual = CENARIOS[chaveCenario] || CENARIOS.cenario_1;
+
+    if (!filaAdversarios.length) {
+      montarSequenciaAdversarios(lutadorAtual.id);
+    }
+
+    pontuacaoJogador = 0;
+    atualizarHudPontuacao();
+
+    const hudLut = document.getElementById("hud_lutador");
+    const hudCen = document.getElementById("hud_cenario");
+    if (hudLut) hudLut.textContent = lutadorAtual.nome;
+    if (hudCen) hudCen.textContent = cenarioAtual.nome;
+
+    if (telaCenario) telaCenario.classList.add("oculto");
+    areaJogo.classList.remove("oculto");
+
+    limparEstadoPiroleta();
+    posX = 90;
+    bloqueado = false;
+    estadoMovimentoEspecial = false;
+    elContainer.style.left = posX + "px";
+    elContainer.style.bottom = "160px";
+
+    resetarVidasLuta();
+    carregarAdversarioDaSequencia(0);
+    aplicarAlturaRingGirlDireita(152);
+    iniciarAnimacaoPlateia(cenarioAtual, 360);
+    iniciarSonsDaLuta();
+    atualizarMovimento();
+  }
+
+  function voltarSelecao(opcoes = {}) {
+    const comDerrotaLoop = Boolean(opcoes && opcoes.comDerrotaLoop);
+    lutaIniciada = false;
+    transicaoAtiva = false;
+    limparEstadoPiroleta();
+    cancelarEsperaRound();
+    cancelarTransicaoIntro();
+    pararRotinaCaminhada();
+    pararComutacao();
+    pararGingaAdversario();
+    pararIAInimiga();
+    pararAnimacaoPlateia();
+    ocultarRingGirlsRound();
+
+    const overlayTrans = document.getElementById("overlay_transicao_lutador");
+    if (overlayTrans) overlayTrans.style.display = "none";
+
+    const statusIntro = document.getElementById("status_intro");
+    if (statusIntro) statusIntro.textContent = "";
+
+    areaJogo.classList.add("oculto");
+    if (telaCenario) telaCenario.classList.add("oculto");
+    if (telaLutador) telaLutador.classList.remove("oculto");
+
+    if (comDerrotaLoop) {
+      iniciarLoopDerrotaMenu();
+    } else {
+      encerrarLoopDerrotaMenu();
+      pararTodosOsAudios();
+    }
+
+    marcarBotaoLutador(lutadorAtual.id);
+    mostrarMiniaturaGingando(lutadorAtual.id);
+    atualizarEstadoTonto();
+  }
+
+  function tratarErroSprite(imgEl, refLutador = lutadorAtual) {
+    if (!imgEl || imgEl.dataset.fallbackTentado) return;
+    imgEl.dataset.fallbackTentado = "1";
+    const alvo = refLutador && refLutador.sprites ? refLutador : lutadorAtual;
+    imgEl.src = alvo.sprites.parado_1;
+  }
+
+  let timerAnimacao = null;
+  let estadoAnimadoAtual = null;
+  let quadroAtual = 0;
+
+  let jogadorViradoDireita = true;
+  let adversarioViradoDireita = false;
+
+  function obterCentroX(el) {
+    if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    return r.left + r.width / 2;
+  }
+
+  function atualizarOrientacaoLutadores() {
+    if (!elSprite || !elAdversarioSprite || areaJogo.classList.contains("oculto")) return;
+
+    const centroJ = obterCentroX(elContainer);
+    const centroA = obterCentroX(elAdversarioCont);
+
+    if (centroA >= centroJ) {
+      jogadorViradoDireita = true;
+      adversarioViradoDireita = false;
+    } else {
+      jogadorViradoDireita = false;
+      adversarioViradoDireita = true;
+    }
+
+    if (!lutadorAtual || lutadorAtual.estado !== "caido") {
+      if (!piroletaAtiva && !estadoMovimentoEspecial && !bloqueado && !direcaoCaminhadaAtual) {
+        elSprite.style.transform = jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)";
+      }
+    }
+
+    if (!adversarioAtual || adversarioAtual.estado !== "caido") {
+      if (!iaOcupadoGolpe && !iaAndandoDirecao) {
+        elAdversarioSprite.style.transform = adversarioViradoDireita ? "scaleX(1)" : "scaleX(-1)";
+      }
+    }
+  }
+
+  function limitarPosXNoRingue(valorX, larguraElem = 130) {
+    const larguraRingue = elRingue ? (elRingue.clientWidth || 430) : 430;
+    const limiteEsquerdo = 15;
+    const limiteDireito = Math.max(limiteEsquerdo, larguraRingue - larguraElem - 15);
+    return Math.max(limiteEsquerdo, Math.min(limiteDireito, valorX));
+  }
+
+  function iniciarComutacao(tipo, intervaloMs) {
+    if (piroletaAtiva) return;
+
+    if (tipo === "andar") {
+      iniciarOuAtualizarRotinaCaminhada();
+      return;
+    }
+
+    pararRotinaCaminhada();
+    if (estadoAnimadoAtual === tipo && timerAnimacao !== null) return;
+    pararComutacao();
+    estadoAnimadoAtual = tipo;
+    quadroAtual = 0;
+
+    const frames = [lutadorAtual.sprites.parado_1, lutadorAtual.sprites.parado_2];
+
+    elSprite.dataset.poseAtual = "";
+    elSprite.dataset.fallbackTentado = "";
+    elSprite.style.transform = jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)";
+    elSprite.src = frames[0];
+    if (elStatus) elStatus.textContent = `${lutadorAtual.id}_${tipo}_1`;
+
+    timerAnimacao = setInterval(() => {
+      quadroAtual = (quadroAtual + 1) % 2;
+      elSprite.dataset.fallbackTentado = "";
+      elSprite.src = frames[quadroAtual];
+      if (elStatus) elStatus.textContent = `${lutadorAtual.id}_${tipo}_${quadroAtual + 1}`;
+    }, intervaloMs);
+  }
+
+  function pararComutacao() {
+    if (timerAnimacao !== null) {
+      clearInterval(timerAnimacao);
+      timerAnimacao = null;
+    }
+    estadoAnimadoAtual = null;
+  }
+
+  function definirPoseEstatica(chavePose, inverterHorizontal = false) {
+    pararRotinaCaminhada();
+    pararComutacao();
+    const idCompleto = `${lutadorAtual.id}_${chavePose}`;
+    elSprite.dataset.poseAtual = idCompleto;
+    elSprite.dataset.fallbackTentado = "";
+    elSprite.style.transform = inverterHorizontal ? "scaleX(-1)" : "scaleX(1)";
+    elSprite.src = lutadorAtual.sprites[chavePose] || lutadorAtual.sprites.gancho || lutadorAtual.sprites.parado_1;
+    if (elStatus) elStatus.textContent = idCompleto;
+  }
+
+  function limparEstadoPiroleta() {
+    if (piroletaIntervaloAnim !== null) {
+      clearInterval(piroletaIntervaloAnim);
+      piroletaIntervaloAnim = null;
+    }
+    piroletaAtiva = false;
+    piroletaDirecaoHorizontal = null;
+    piroletaDescendoAtaque = false;
+    if (elContainer) {
+      elContainer.classList.remove("piroleta-ativa");
+      elContainer.style.bottom = "160px";
+    }
+    if (elSprite) {
+      elSprite.style.transform = jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)";
+    }
+  }
+
+  function iniciarPiroletaNoAr(direcaoHorizontal) {
+    if (piroletaAtiva || estadoMovimentoEspecial || bloqueado || !lutaIniciada || transicaoAtiva || areaJogo.classList.contains("oculto")) {
+      return;
+    }
+
+    pararRotinaCaminhada();
+    pararComutacao();
+
+    piroletaAtiva = true;
+    piroletaDirecaoHorizontal = direcaoHorizontal === "tras" ? "tras" : "frente";
+    piroletaDescendoAtaque = false;
+    estadoMovimentoEspecial = true;
+
+    const deslocamentoDireito = piroletaDirecaoHorizontal === "frente";
+    const sentidoX = deslocamentoDireito ? 1 : -1;
+    const pisoBase = 160;
+    const alturaMaximaPulo = 265;
+    const distanciaHorizontalTotal = 115;
+    const duracaoTotalMs = 640;
+    const duracaoSubidaMs = 280;
+    const inicioMs = Date.now();
+    const posInicialX = posX;
+
+    if (elContainer) {
+      elContainer.classList.add("piroleta-ativa");
+    }
+    if (elSprite) {
+      elSprite.dataset.fallbackTentado = "";
+      elSprite.dataset.poseAtual = `${lutadorAtual.id}_piroleta_${piroletaDirecaoHorizontal}`;
+      elSprite.src = lutadorAtual.sprites.pulo || lutadorAtual.sprites.parado_1;
+    }
+    if (elStatus) {
+      elStatus.textContent = `${lutadorAtual.id}_piroleta_${piroletaDirecaoHorizontal}`;
+    }
+
+    const passoMs = 20;
+    piroletaIntervaloAnim = setInterval(() => {
+      if (areaJogo.classList.contains("oculto") || !piroletaAtiva) {
+        limparEstadoPiroleta();
+        return;
+      }
+
+      const agora = Date.now();
+      const decorrido = agora - inicioMs;
+      const t = Math.min(1, decorrido / duracaoTotalMs);
+
+      const novoX = posInicialX + (distanciaHorizontalTotal * sentidoX * t);
+      posX = limitarPosXNoRingue(novoX, elContainer ? (elContainer.offsetWidth || 130) : 130);
+      if (elContainer) {
+        elContainer.style.left = `${posX}px`;
+      }
+
+      let bottomAtual = pisoBase;
+      if (!piroletaDescendoAtaque) {
+        const arco = 4 * t * (1 - t);
+        bottomAtual = Math.round(pisoBase + arco * (alturaMaximaPulo - pisoBase));
+      } else {
+        const tempoDescida = Math.max(0, decorrido - duracaoSubidaMs);
+        const duracaoRestante = Math.max(80, duracaoTotalMs - duracaoSubidaMs);
+        const fracDescida = Math.min(1, tempoDescida / duracaoRestante);
+        const topoAtual = Math.max(pisoBase + 40, parseInt(elContainer.style.bottom, 10) || (pisoBase + 75));
+        bottomAtual = Math.round(topoAtual - (topoAtual - pisoBase) * Math.pow(fracDescida, 1.35));
+      }
+
+      if (elContainer) {
+        elContainer.style.bottom = `${bottomAtual}px`;
+      }
+
+      if (elSprite && !piroletaDescendoAtaque) {
+        const graus = (deslocamentoDireito ? 1 : -1) * Math.round(t * 360);
+        const espelhoX = deslocamentoDireito ? 1 : -1;
+        elSprite.style.transform = `scaleX(${espelhoX}) rotate(${graus}deg)`;
+      }
+
+      if (t >= 1) {
+        clearInterval(piroletaIntervaloAnim);
+        piroletaIntervaloAnim = null;
+        piroletaAtiva = false;
+        piroletaDirecaoHorizontal = null;
+        piroletaDescendoAtaque = false;
+        estadoMovimentoEspecial = false;
+
+        if (elContainer) {
+          elContainer.classList.remove("piroleta-ativa");
+          elContainer.style.bottom = `${pisoBase}px`;
+        }
+        if (elSprite) {
+          elSprite.dataset.poseAtual = "";
+          elSprite.style.transform = jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)";
+        }
+        atualizarOrientacaoLutadores();
+        atualizarMovimento();
+      }
+    }, passoMs);
+  }
+
+  function executarAtaqueDescendoPiroleta(tipoGolpe) {
+    if (!piroletaAtiva || piroletaDescendoAtaque) return false;
+
+    piroletaDescendoAtaque = true;
+    const golpeNormalizado = tipoGolpe === "chute" ? "chute" : "soco";
+    const poseAtaque = golpeNormalizado === "chute" ? "voadora" : "gancho";
+    const viradoDir = piroletaDirecaoHorizontal === "frente" ? true : piroletoOuViradoAdversario();
+
+    if (elSprite) {
+      elSprite.dataset.fallbackTentado = "";
+      elSprite.dataset.poseAtual = `${lutadorAtual.id}_piroleta_${golpeNormalizado}`;
+      elSprite.src = lutadorAtual.sprites[poseAtaque] || lutadorAtual.sprites[golpeNormalizado] || lutadorAtual.sprites.parado_1;
+      elSprite.style.transform = viradoDir ? "scaleX(1)" : "scaleX(-1)";
+    }
+    if (elStatus) {
+      elStatus.textContent = `${lutadorAtual.id}_piroleta_${golpeNormalizado}`;
+    }
+
+    tocarSomGolpe(poseAtaque);
+
+    let acertou = false;
+    const checarImpacto = setInterval(() => {
+      if (acertou || areaJogo.classList.contains("oculto")) return;
+      if (colisaoGolpeValida(elContainer, elAdversarioCont, viradoDir, 24)) {
+        acertou = true;
+        clearInterval(checarImpacto);
+        const sentidoEmpurrao = viradoDir ? 1 : -1;
+        aplicarDano(DANO_ATAQUE_PIROLETA, "adversario");
+        adicionarPontos(110, golpeNormalizado === "chute" ? "CHUTE AÉREO" : "SOCO AÉREO");
+        derrubarEmCaido(adversarioAtual, 75, sentidoEmpurrao, 950);
+      }
+    }, 25);
+
+    setTimeout(() => {
+      clearInterval(checarImpacto);
+    }, 360);
+
+    return true;
+  }
+
+  function piroletoOuViradoAdversario() {
+    if (!elContainer || !elAdversarioCont) return jogadorViradoDireita;
+    return obterCentroX(elAdversarioCont) >= obterCentroX(elContainer);
+  }
+
+  const VELOCIDADE_CAMINHADA_PX = 4;
+  const INTERVALO_PASSO_MS = 35;
+  const INTERVALO_TROCA_SPRITE_MS = 160;
+
+  let loopDeslocamentoCaminhada = null;
+  let loopSpriteCaminhada = null;
+  let direcaoCaminhadaAtual = null;
+  let indiceQuadroAndar = 0;
+
+  function obterDirecaoCaminhadaDesejada() {
+    if (estadoTeclas.baixo) return null;
+    if (estadoTeclas.frente && !estadoTeclas.tras) return "frente";
+    if (estadoTeclas.tras && !estadoTeclas.frente) return "tras";
+    return null;
+  }
+
+  function podeCaminharAgora() {
+    if (!lutaIniciada || transicaoAtiva || areaJogo.classList.contains("oculto")) return false;
+    if (bloqueado || estadoMovimentoEspecial || piroletaAtiva) return false;
+    if (estadoTeclas.soco || estadoTeclas.chute || estadoTeclas.cima) return false;
+    return true;
+  }
+
+  function aplicarQuadroCaminhada(direcao) {
+    atualizarOrientacaoLutadores();
+    const framesAndar = [lutadorAtual.sprites.andar_1, lutadorAtual.sprites.andar_2];
+    const srcFrame = framesAndar[indiceQuadroAndar] || lutadorAtual.sprites.parado_1;
+    const nomeFrame = `${lutadorAtual.id}_andar_${indiceQuadroAndar + 1}`;
+
+    elSprite.dataset.poseAtual = nomeFrame;
+    elSprite.dataset.fallbackTentado = "";
+    elSprite.src = srcFrame;
+
+    const andandoParaDireita = direcao === "frente";
+    const viradoCorreto = andandoParaDireita === jogadorViradoDireita;
+    elSprite.style.transform = viradoCorreto
+      ? (jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)")
+      : (jogadorViradoDireita ? "scaleX(-1)" : "scaleX(1)");
+    if (elStatus) elStatus.textContent = nomeFrame;
+  }
+
+  function pararRotinaCaminhada() {
+    if (loopDeslocamentoCaminhada !== null) {
+      clearInterval(loopDeslocamentoCaminhada);
+      loopDeslocamentoCaminhada = null;
+    }
+    if (loopSpriteCaminhada !== null) {
+      clearInterval(loopSpriteCaminhada);
+      loopSpriteCaminhada = null;
+    }
+    direcaoCaminhadaAtual = null;
+    indiceQuadroAndar = 0;
+    atualizarOrientacaoLutadores();
+  }
+
+  function iniciarOuAtualizarRotinaCaminhada() {
+    atualizarOrientacaoLutadores();
+    const direcaoDesejada = podeCaminharAgora() ? obterDirecaoCaminhadaDesejada() : null;
+
+    if (!direcaoDesejada) {
+      pararRotinaCaminhada();
+      return;
+    }
+
+    if (
+      direcaoCaminhadaAtual === direcaoDesejada &&
+      loopDeslocamentoCaminhada !== null &&
+      loopSpriteCaminhada !== null
+    ) {
+      return;
+    }
+
+    pararRotinaCaminhada();
+    pararComutacao();
+    direcaoCaminhadaAtual = direcaoDesejada;
+    indiceQuadroAndar = 0;
+    aplicarQuadroCaminhada(direcaoDesejada);
+
+    loopSpriteCaminhada = setInterval(() => {
+      if (!podeCaminharAgora() || obterDirecaoCaminhadaDesejada() !== direcaoDesejada) {
+        pararRotinaCaminhada();
+        atualizarMovimento();
+        return;
+      }
+      indiceQuadroAndar = indiceQuadroAndar === 0 ? 1 : 0;
+      aplicarQuadroCaminhada(direcaoDesejada);
+    }, INTERVALO_TROCA_SPRITE_MS);
+
+    loopDeslocamentoCaminhada = setInterval(() => {
+      if (!podeCaminharAgora() || obterDirecaoCaminhadaDesejada() !== direcaoDesejada) {
+        pararRotinaCaminhada();
+        return;
+      }
+
+      const delta = direcaoDesejada === "frente" ? VELOCIDADE_CAMINHADA_PX : -VELOCIDADE_CAMINHADA_PX;
+      posX = limitarPosXNoRingue(posX + delta, elContainer.offsetWidth || 130);
+      elContainer.style.left = `${posX}px`;
+      atualizarOrientacaoLutadores();
+    }, INTERVALO_PASSO_MS);
+  }
+
+  const estadoTeclas = { cima: false, baixo: false, frente: false, tras: false, soco: false, chute: false };
+  let posX = 90;
+  let bloqueado = false;
+
+  function obterPisoAtual() {
+    const inlineBottom = parseInt(elContainer.style.bottom, 10);
+    if (!Number.isNaN(inlineBottom)) return inlineBottom;
+    const computedBottom = parseInt(getComputedStyle(elContainer).bottom, 10);
+    return Number.isNaN(computedBottom) ? 160 : computedBottom;
+  }
+
+  function colisaoGolpeValida(elAtacante, elAlvo, atacanteViradoDireita, alcanceExtraPx = 12) {
+    if (!elAtacante || !elAlvo) return false;
+    const a = elAtacante.getBoundingClientRect();
+    const b = elAlvo.getBoundingClientRect();
+
+    const sobrepoeY = !(a.bottom < b.top + 18 || a.top > b.bottom - 18);
+    if (!sobrepoeY) return false;
+
+    const ataqueLeft = atacanteViradoDireita ? a.left : a.left - alcanceExtraPx;
+    const ataqueRight = atacanteViradoDireita ? a.right + alcanceExtraPx : a.right;
+
+    const sobrepoeX = !(ataqueRight < b.left + 12 || ataqueLeft > b.right - 12);
+    if (!sobrepoeX) return false;
+
+    const centroAtacante = (a.left + a.right) / 2;
+    const centroAlvo = (b.left + b.right) / 2;
+    if (atacanteViradoDireita && centroAlvo < centroAtacante - 25) return false;
+    if (!atacanteViradoDireita && centroAlvo > centroAtacante + 25) return false;
+
+    return true;
+  }
+
+  function executarGanchoParabolico() {
+    if (estadoMovimentoEspecial || bloqueado || piroletaAtiva || !lutaIniciada || transicaoAtiva) return;
+    atualizarOrientacaoLutadores();
+    pararRotinaCaminhada();
+    bloqueado = true;
+
+    const sentido = jogadorViradoDireita ? 1 : -1;
+    const pisoBase = obterPisoAtual();
+    definirPoseEstatica("gancho", !jogadorViradoDireita);
+    tocarSomGolpe("gancho");
+
+    posX = limitarPosXNoRingue(posX + (18 * sentido), elContainer.offsetWidth || 130);
+    elContainer.style.left = `${posX}px`;
+    elContainer.style.bottom = `${pisoBase + 36}px`;
+    setTimeout(() => {
+      if (!areaJogo.classList.contains("oculto")) {
+        elContainer.style.bottom = `${pisoBase}px`;
+      }
+    }, 240);
+
+    let acertou = false;
+    const checar = () => {
+      if (acertou || areaJogo.classList.contains("oculto")) return;
+      if (colisaoGolpeValida(elContainer, elAdversarioCont, jogadorViradoDireita, 20)) {
+        acertou = true;
+        aplicarDano(DANO_GANCHO, "adversario");
+        adicionarPontos(80, "GANCHO");
+        derrubarEmCaido(adversarioAtual, 75, sentido, 950);
+      }
+    };
+    checar();
+    const intervalo = setInterval(checar, 35);
+
+    setTimeout(() => {
+      clearInterval(intervalo);
+      bloqueado = false;
+      atualizarOrientacaoLutadores();
+      atualizarMovimento();
+    }, 460);
+  }
+
+  function executarMovimento(chavePose, deslocamentoAbsoluto = 0, duracaoMs = 350, alturaPulo = null) {
+    atualizarOrientacaoLutadores();
+    pararRotinaCaminhada();
+    bloqueado = true;
+
+    const sentido = jogadorViradoDireita ? 1 : -1;
+    definirPoseEstatica(chavePose, !jogadorViradoDireita);
+    tocarSomGolpe(chavePose);
+
+    if (deslocamentoAbsoluto !== 0) {
+      posX = limitarPosXNoRingue(posX + (deslocamentoAbsoluto * sentido), elContainer.offsetWidth || 130);
+      elContainer.style.left = `${posX}px`;
+    }
+
+    if (alturaPulo !== null) {
+      elContainer.style.bottom = `${alturaPulo}px`;
+      setTimeout(() => {
+        if (!areaJogo.classList.contains("oculto") && !piroletaAtiva) {
+          elContainer.style.bottom = "160px";
+        }
+      }, Math.floor(duracaoMs * 0.6));
+    }
+
+    if (chavePose === "soco" || chavePose === "chute") {
+      const dano = chavePose === "chute" ? DANO_CHUTE_NORMAL : DANO_SOCO_NORMAL;
+      const pts = chavePose === "chute" ? 30 : 20;
+      let acertou = false;
+      const checar = () => {
+        if (acertou || areaJogo.classList.contains("oculto")) return;
+        if (colisaoGolpeValida(elContainer, elAdversarioCont, jogadorViradoDireita, 16)) {
+          acertou = true;
+          aplicarDano(dano, "adversario");
+          adicionarPontos(pts);
+          reagirDanoNormal(adversarioAtual);
+        }
+      };
+      checar();
+      const intervalo = setInterval(checar, 35);
+      setTimeout(() => clearInterval(intervalo), Math.min(duracaoMs, 260));
+    }
+
+    setTimeout(() => {
+      bloqueado = false;
+      atualizarOrientacaoLutadores();
+      atualizarMovimento();
+    }, duracaoMs);
+  }
+
+  function executarCortaFogo() {
+    if (estadoMovimentoEspecial || piroletaAtiva || !lutaIniciada || transicaoAtiva || areaJogo.classList.contains("oculto")) return;
+    atualizarOrientacaoLutadores();
+    pararRotinaCaminhada();
+    estadoMovimentoEspecial = true;
+    pararComutacao();
+    tocarSomGolpe("cortafogo");
+
+    const sentido = jogadorViradoDireita ? 1 : -1;
+    const pisoBase = obterPisoAtual();
+    const alturaSprite = elSprite ? (elSprite.offsetHeight || 110) : 110;
+    const picoSubida = Math.round(alturaSprite * 2);
+    const destinoX = limitarPosXNoRingue(posX + (135 * sentido), elContainer.offsetWidth || 130);
+
+    definirPoseEstatica("cortafogo", !jogadorViradoDireita);
+    elContainer.style.left = `${destinoX}px`;
+    posX = destinoX;
+
+    const inicioMs = Date.now();
+    const duracaoSubidaMs = 340;
+    let acertou = false;
+
+    const loopAscensao = setInterval(() => {
+      if (areaJogo.classList.contains("oculto")) {
+        clearInterval(loopAscensao);
+        return;
+      }
+      const decorrido = Date.now() - inicioMs;
+      const progresso = Math.min(1, decorrido / duracaoSubidaMs);
+      const exponencial = Math.pow(progresso, 2.2);
+      const bottomAtual = Math.round(pisoBase + (picoSubida * exponencial));
+      elContainer.style.bottom = `${bottomAtual}px`;
+
+      if (!acertou && colisaoGolpeValida(elContainer, elAdversarioCont, jogadorViradoDireita, 24)) {
+        acertou = true;
+        aplicarDano(DANO_CORTA_FOGO, "adversario");
+        adicionarPontos(120, "CORTA-FOGO");
+        derrubarEmCaido(adversarioAtual, 90, sentido, 1000);
+      }
+
+      if (progresso >= 1) {
+        clearInterval(loopAscensao);
+        elContainer.style.bottom = `${pisoBase}px`;
+        estadoMovimentoEspecial = false;
+        elSprite.dataset.poseAtual = "";
+        atualizarOrientacaoLutadores();
+        atualizarMovimento();
+      }
+    }, 25);
+  }
+
+  function executarArremesso() {
+    if (estadoMovimentoEspecial || piroletaAtiva || !lutaIniciada || transicaoAtiva || areaJogo.classList.contains("oculto")) return;
+    atualizarOrientacaoLutadores();
+
+    const a = elContainer.getBoundingClientRect();
+    const b = elAdversarioCont.getBoundingClientRect();
+    const distanciaHorizontal = Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2);
+
+    if (distanciaHorizontal > 115) return;
+
+    pararRotinaCaminhada();
+    estadoMovimentoEspecial = true;
+    pararComutacao();
+    tocarSomGolpe("arremesso");
+
+    const sentido = jogadorViradoDireita ? 1 : -1;
+    definirPoseEstatica("arremesso", !jogadorViradoDireita);
+
+    aplicarDano(DANO_ARREMESSO, "adversario");
+    adicionarPontos(100, "ARREMESSO");
+
+    const baseAdv = 160;
+    const inicioArremesso = Date.now();
+    const duracaoArco = 460;
+    const xInicialAdv = sincronizarPosXAdversario();
+    const maxLeftAdv = Math.max(15, (elRingue.clientWidth || 430) - (elAdversarioCont.offsetWidth || 130) - 15);
+    const xFinalAdv = Math.max(15, Math.min(maxLeftAdv, xInicialAdv + (120 * sentido)));
+
+    if (adversarioAtual) adversarioAtual.estado = "no_ar";
+
+    const loopArco = setInterval(() => {
+      if (areaJogo.classList.contains("oculto")) {
+        clearInterval(loopArco);
+        return;
+      }
+      const t = Math.min(1, (Date.now() - inicioArremesso) / duracaoArco);
+      const parabolaY = 4 * t * (1 - t) * 145;
+      const atualAdvX = Math.round(xInicialAdv + ((xFinalAdv - xInicialAdv) * t));
+      iaPosX = atualAdvX;
+      elAdversarioCont.style.left = `${atualAdvX}px`;
+      elAdversarioCont.style.bottom = `${Math.round(baseAdv + parabolaY)}px`;
+
+      if (t >= 1) {
+        clearInterval(loopArco);
+        derrubarEmCaido(adversarioAtual, 0, sentido, 950);
+        estadoMovimentoEspecial = false;
+        elSprite.dataset.poseAtual = "";
+        atualizarOrientacaoLutadores();
+        atualizarMovimento();
+      }
+    }, 25);
+  }
+
+  const TEMPO_JANELA_COMBO = 550;
+  const DISTANCIA_VOADORA = 300;
+  const DISTANCIA_RASTEIRA = 140;
+
+  let estadoMovimentoEspecial = false;
+  let ultimoToqueFrente = 0;
+  let ultimoToqueBaixo = 0;
+  let prontoParaFrenteRasteira = false;
+
+  function executarVoadora() {
+    if (estadoMovimentoEspecial || piroletaAtiva || !lutaIniciada || transicaoAtiva || areaJogo.classList.contains("oculto")) return;
+    atualizarOrientacaoLutadores();
+    pararRotinaCaminhada();
+    estadoMovimentoEspecial = true;
+    pararComutacao();
+    tocarSomGolpe("voadora");
+
+    const sentido = jogadorViradoDireita ? 1 : -1;
+    const pisoBase = obterPisoAtual();
+    const destinoLeft = limitarPosXNoRingue(posX + (DISTANCIA_VOADORA * sentido), elContainer.offsetWidth || 130);
+
+    definirPoseEstatica("voadora", !jogadorViradoDireita);
+    elContainer.style.bottom = `${pisoBase + 45}px`;
+    elContainer.style.left = `${destinoLeft}px`;
+
+    let acertou = false;
+    const monitor = setInterval(() => {
+      if (colisaoGolpeValida(elContainer, elAdversarioCont, jogadorViradoDireita, 18)) {
+        acertou = true;
+        clearInterval(monitor);
+
+        const leftColisao = parseInt(getComputedStyle(elContainer).left, 10) || destinoLeft;
+        elContainer.style.transition = "none";
+        elContainer.style.left = `${leftColisao}px`;
+        posX = limitarPosXNoRingue(leftColisao, elContainer.offsetWidth || 130);
+        void elContainer.offsetWidth;
+        elContainer.style.transition = "left 0.35s ease-out, bottom 0.25s ease-out";
+
+        aplicarDano(DANO_VOADORA, "adversario");
+        adicionarPontos(90, "VOADORA");
+        derrubarEmCaido(adversarioAtual, 65, sentido, 950);
+        finalizarEspecial(pisoBase, 140);
+      }
+    }, 30);
+
+    setTimeout(() => {
+      if (!acertou && estadoMovimentoEspecial) {
+        clearInterval(monitor);
+        posX = destinoLeft;
+        finalizarEspecial(pisoBase, 140);
+      }
+    }, 360);
+  }
+
+  function executarRasteira() {
+    if (estadoMovimentoEspecial || piroletaAtiva || !lutaIniciada || transicaoAtiva || areaJogo.classList.contains("oculto")) return;
+    atualizarOrientacaoLutadores();
+    pararRotinaCaminhada();
+    estadoMovimentoEspecial = true;
+    pararComutacao();
+    tocarSomGolpe("rasteira");
+
+    const sentido = jogadorViradoDireita ? 1 : -1;
+    const pisoBase = obterPisoAtual();
+    const destinoLeft = limitarPosXNoRingue(posX + (DISTANCIA_RASTEIRA * sentido), elContainer.offsetWidth || 130);
+
+    definirPoseEstatica("rasteira", !jogadorViradoDireita);
+    elContainer.style.bottom = `${Math.max(0, pisoBase - 8)}px`;
+    elContainer.style.left = `${destinoLeft}px`;
+    posX = destinoLeft;
+
+    let acertou = false;
+    const monitor = setInterval(() => {
+      if (!acertou && colisaoGolpeValida(elContainer, elAdversarioCont, jogadorViradoDireita, 18)) {
+        acertou = true;
+        aplicarDano(DANO_RASTEIRA, "adversario");
+        adicionarPontos(60, "RASTEIRA");
+        reagirRasteira(adversarioAtual);
+      }
+    }, 35);
+
+    setTimeout(() => {
+      clearInterval(monitor);
+      finalizarEspecial(pisoBase, 80);
+    }, 320);
+  }
+
+  function finalizarEspecial(pisoBase, delayFinalMs) {
+    elContainer.style.bottom = `${pisoBase}px`;
+    setTimeout(() => {
+      elSprite.dataset.poseAtual = "";
+      estadoMovimentoEspecial = false;
+      atualizarMovimento();
+    }, delayFinalMs);
+  }
+
+  function atualizarMovimento() {
+    if (!lutaIniciada && !areaJogo.classList.contains("oculto")) {
+      pararRotinaCaminhada();
+      iniciarComutacao("parado", 420);
+      return;
+    }
+
+    if (transicaoAtiva || areaJogo.classList.contains("oculto")) {
+      pararRotinaCaminhada();
+      return;
+    }
+
+    if (piroletaAtiva) {
+      if (estadoTeclas.soco) {
+        executarAtaqueDescendoPiroleta("soco");
+      } else if (estadoTeclas.chute) {
+        executarAtaqueDescendoPiroleta("chute");
+      }
+      return;
+    }
+
+    if (bloqueado || estadoMovimentoEspecial) {
+      pararRotinaCaminhada();
+      return;
+    }
+
+    if (estadoTeclas.cima && (estadoTeclas.frente || estadoTeclas.tras) && !(estadoTeclas.frente && estadoTeclas.tras)) {
+      iniciarPiroletaNoAr(estadoTeclas.frente ? "frente" : "tras");
+      return;
+    }
+
+    if (estadoTeclas.soco) {
+      if (estadoTeclas.baixo) {
+        executarGanchoParabolico();
+        return;
+      }
+      if (estadoTeclas.cima) {
+        executarGanchoParabolico();
+        return;
+      }
+      executarMovimento("soco", estadoTeclas.frente ? 18 : 0, 350);
+      return;
+    }
+
+    if (estadoTeclas.chute) {
+      if (estadoTeclas.cima) {
+        executarVoadora();
+        return;
+      }
+      const dir = estadoTeclas.frente ? 18 : (estadoTeclas.tras ? -14 : 0);
+      executarMovimento("chute", dir, 380);
+      return;
+    }
+
+    if (estadoTeclas.cima) {
+      executarMovimento("pulo", 0, 480, 195);
+      return;
+    }
+
+    if (estadoTeclas.baixo) {
+      pararRotinaCaminhada();
+      definirPoseEstatica("abaixado", !jogadorViradoDireita);
+      return;
+    }
+
+    if (estadoTeclas.frente || estadoTeclas.tras) {
+      iniciarOuAtualizarRotinaCaminhada();
+      return;
+    }
+
+    pararRotinaCaminhada();
+    iniciarComutacao("parado", 420);
+  }
+
+  function vincularBotao(idElemento, chave) {
+    const btn = document.getElementById(idElemento);
+    if (!btn) return;
+    const pressionar = (e) => {
+      e.preventDefault();
+      estadoTeclas[chave] = true;
+      btn.classList.add("ativo");
+      atualizarMovimento();
+    };
+    const soltar = (e) => {
+      e.preventDefault();
+      estadoTeclas[chave] = false;
+      btn.classList.remove("ativo");
+      atualizarMovimento();
+    };
+
+    btn.addEventListener("touchstart", pressionar);
+    btn.addEventListener("touchend", soltar);
+    btn.addEventListener("mousedown", pressionar);
+    btn.addEventListener("mouseup", soltar);
+    btn.addEventListener("mouseleave", soltar);
+  }
+
+  vincularBotao("btn_cima", "cima");
+  vincularBotao("btn_baixo", "baixo");
+  vincularBotao("btn_frente", "frente");
+  vincularBotao("btn_tras", "tras");
+  vincularBotao("btn_soco", "soco");
+  vincularBotao("btn_chute", "chute");
+
+  window.addEventListener("keydown", (e) => {
+    const agora = Date.now();
+    const tecla = e.key;
+
+    if (tecla === "ArrowUp") estadoTeclas.cima = true;
+    if (tecla === "ArrowDown") {
+      estadoTeclas.baixo = true;
+      if (!e.repeat) {
+        ultimoToqueBaixo = agora;
+        prontoParaFrenteRasteira = false;
+      }
+    }
+    if (tecla === "ArrowRight") {
+      estadoTeclas.frente = true;
+      if (!e.repeat) {
+        if (agora - ultimoToqueBaixo <= TEMPO_JANELA_COMBO) {
+          prontoParaFrenteRasteira = true;
+        }
+        ultimoToqueFrente = agora;
+      }
+    }
+    if (tecla === "ArrowLeft") estadoTeclas.tras = true;
+
+    if (tecla.toLowerCase() === "g" && !e.repeat) {
+      executarArremesso();
+      return;
+    }
+
+    if (tecla.toLowerCase() === "z") {
+      estadoTeclas.soco = true;
+      if (piroletaAtiva) {
+        executarAtaqueDescendoPiroleta("soco");
+        return;
+      }
+      if (!e.repeat && !areaJogo.classList.contains("oculto") && !estadoMovimentoEspecial && lutaIniciada) {
+        if (ultimoToqueFrente > 0 && (agora - ultimoToqueFrente <= TEMPO_JANELA_COMBO + 250)) {
+          ultimoToqueFrente = 0;
+          estadoTeclas.soco = false;
+          executarCortaFogo();
+          return;
+        }
+      }
+    }
+
+    if (tecla.toLowerCase() === "x") {
+      estadoTeclas.chute = true;
+      if (piroletaAtiva) {
+        executarAtaqueDescendoPiroleta("chute");
+        return;
+      }
+      if (!e.repeat && !areaJogo.classList.contains("oculto") && !estadoMovimentoEspecial) {
+        if (prontoParaFrenteRasteira && (agora - ultimoToqueFrente <= TEMPO_JANELA_COMBO)) {
+          prontoParaFrenteRasteira = false;
+          ultimoToqueBaixo = 0;
+          ultimoToqueFrente = 0;
+          estadoTeclas.chute = false;
+          executarRasteira();
+          return;
+        }
+        if (ultimoToqueFrente > 0 && (agora - ultimoToqueFrente <= TEMPO_JANELA_COMBO + 250)) {
+          ultimoToqueFrente = 0;
+          prontoParaFrenteRasteira = false;
+          estadoTeclas.chute = false;
+          executarVoadora();
+          return;
+        }
+      }
+    }
+    atualizarMovimento();
+  });
+
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowUp") estadoTeclas.cima = false;
+    if (e.key === "ArrowDown") estadoTeclas.baixo = false;
+    if (e.key === "ArrowRight") estadoTeclas.frente = false;
+    if (e.key === "ArrowLeft") estadoTeclas.tras = false;
+    if (e.key.toLowerCase() === "z") estadoTeclas.soco = false;
+    if (e.key.toLowerCase() === "x") estadoTeclas.chute = false;
+    atualizarMovimento();
+  });
+
+  const IA_INTERVALO_MS = 180;
+  const IA_PASSO_LOOP_MS = 35;
+  const IA_VELOCIDADE_PX = 3.2;
+  const IA_ALCANCE_GOLPE_PX = 105;
+
+  let loopIA = null;
+  let loopMovimentoIA = null;
+  let loopGingaIA = null;
+  let iaAndandoDirecao = null;
+  let iaIndiceAndar = 0;
+  let iaOcupadoGolpe = false;
+  let iaDefendendo = false;
+  let iaPulando = false;
+  let iaPosX = null;
+
+  function sincronizarPosXAdversario() {
+    if (!elAdversarioCont || !elRingue) return 220;
+    if (iaPosX === null) {
+      const rectRingue = elRingue.getBoundingClientRect();
+      const rectAdv = elAdversarioCont.getBoundingClientRect();
+      iaPosX = Math.max(15, Math.round(rectAdv.left - rectRingue.left));
+      elAdversarioCont.style.right = "auto";
+      elAdversarioCont.style.left = `${iaPosX}px`;
+    }
+    return iaPosX;
+  }
+
+  function resetarEstadoIA() {
+    iaPosX = null;
+    iaAndandoDirecao = null;
+    iaIndiceAndar = 0;
+    iaOcupadoGolpe = false;
+    iaDefendendo = false;
+    iaPulando = false;
+    if (elAdversarioCont) {
+      elAdversarioCont.style.left = "auto";
+      elAdversarioCont.style.right = "75px";
+      elAdversarioCont.style.bottom = "160px";
+    }
+    if (elAdversarioSprite) {
+      elAdversarioSprite.style.transform = "scaleX(-1)";
+    }
+  }
+
+  function iaDefinirSprite(chavePose, virarParaEsquerda = true) {
+    if (!adversarioAtual || !adversarioAtual.sprites || !elAdversarioSprite) return;
+    elAdversarioSprite.dataset.fallbackTentado = "";
+    elAdversarioSprite.src = adversarioAtual.sprites[chavePose] || adversarioAtual.sprites.parado_1;
+    elAdversarioSprite.style.transform = virarParaEsquerda ? "scaleX(-1)" : "scaleX(1)";
+  }
+
+  function iaPularParaDesviar() {
+    if (iaPulando || iaOcupadoGolpe || !adversarioAtual) return;
+    if (adversarioAtual.estado === "caido" || adversarioAtual.estado === "tomando_dano") return;
+
+    iaAndandoDirecao = null;
+    iaDefendendo = false;
+    iaPulando = true;
+    adversarioAtual.estado = "no_ar";
+    iaDefinirSprite("pulo", !adversarioViradoDireita);
+    elAdversarioCont.style.bottom = "235px";
+
+    setTimeout(() => {
+      if (areaJogo.classList.contains("oculto")) return;
+      elAdversarioCont.style.bottom = "160px";
+    }, 320);
+
+    setTimeout(() => {
+      if (areaJogo.classList.contains("oculto")) return;
+      iaPulando = false;
+      if (adversarioAtual && adversarioAtual.estado === "no_ar") {
+        adversarioAtual.estado = "parado";
+      }
+      iaDefinirSprite("parado_1", !adversarioViradoDireita);
+    }, 540);
+  }
+
+  function iaDefenderAtaque() {
+    if (iaDefendendo || iaOcupadoGolpe || iaPulando || !adversarioAtual) return;
+    if (adversarioAtual.estado === "caido" || adversarioAtual.estado === "tomando_dano") return;
+
+    iaAndandoDirecao = null;
+    iaDefendendo = true;
+    adversarioAtual.estado = "defendendo";
+    const poseDefesa = adversarioAtual.sprites.esquiva ? "esquiva" : "abaixado";
+    iaDefinirSprite(poseDefesa, !adversarioViradoDireita);
+
+    setTimeout(() => {
+      iaDefendendo = false;
+      if (adversarioAtual && adversarioAtual.estado === "defendendo") {
+        adversarioAtual.estado = "parado";
+      }
+    }, 420);
+  }
+
+  function iaExecutarGolpe() {
+    if (iaOcupadoGolpe || iaPulando || iaDefendendo || !adversarioAtual) return;
+    if (adversarioAtual.estado === "caido" || adversarioAtual.estado === "tomando_dano") return;
+
+    atualizarOrientacaoLutadores();
+    iaAndandoDirecao = null;
+    iaOcupadoGolpe = true;
+    adversarioAtual.estado = "atacando";
+
+    const viradoDir = adversarioViradoDireita;
+    const sentidoIA = viradoDir ? 1 : -1;
+
+    const sort = Math.random();
+    const tipoGolpe = sort < 0.45 ? "soco" : (sort < 0.8 ? "chute" : "rasteira");
+    const danoGolpe = tipoGolpe === "rasteira" ? DANO_RASTEIRA : (tipoGolpe === "chute" ? DANO_CHUTE_NORMAL : DANO_SOCO_NORMAL);
+
+    iaDefinirSprite(tipoGolpe, !viradoDir);
+    tocarSomGolpe(tipoGolpe);
+
+    const atualX = sincronizarPosXAdversario();
+    iaPosX = limitarPosXNoRingue(atualX + (18 * sentidoIA), elAdversarioCont.offsetWidth || 130);
+    elAdversarioCont.style.left = `${iaPosX}px`;
+
+    let aplicou = false;
+    const checarAcerto = setInterval(() => {
+      if (aplicou || areaJogo.classList.contains("oculto")) return;
+      if (colisaoGolpeValida(elAdversarioCont, elContainer, viradoDir, 16)) {
+        aplicou = true;
+        clearInterval(checarAcerto);
+
+        const danoFinal = estadoTeclas.baixo ? Math.max(1, Number((danoGolpe * 0.35).toFixed(2))) : danoGolpe;
+        aplicarDano(danoFinal, "jogador");
+
+        if (tipoGolpe === "rasteira" && !estadoTeclas.baixo) {
+          reagirRasteira(lutadorAtual);
+        } else {
+          reagirDanoNormal(lutadorAtual);
+        }
+      }
+    }, 40);
+
+    setTimeout(() => {
+      clearInterval(checarAcerto);
+      iaOcupadoGolpe = false;
+      if (adversarioAtual && adversarioAtual.estado === "atacando") {
+        adversarioAtual.estado = "parado";
+      }
+      atualizarOrientacaoLutadores();
+      if (!areaJogo.classList.contains("oculto") && adversarioAtual.estado !== "caido") {
+        iaDefinirSprite("parado_1", !adversarioViradoDireita);
+      }
+    }, 380);
+  }
+
+  function jogadorEstaAtacando() {
+    return Boolean(estadoTeclas.soco || estadoTeclas.chute || estadoMovimentoEspecial || bloqueado || piroletaAtiva);
+  }
+
+  function jogadorEstaUsandoRasteira() {
+    return Boolean(estadoMovimentoEspecial && elSprite && String(elSprite.src || "").includes("_rasteira.png"));
+  }
+
+  function iniciarIAInimiga() {
+    if (!lutaIniciada || transicaoAtiva || areaJogo.classList.contains("oculto")) return;
+    pararIAInimiga();
+    resetarEstadoIA();
+    sincronizarPosXAdversario();
+
+    loopGingaIA = setInterval(() => {
+      if (areaJogo.classList.contains("oculto") || transicaoAtiva || !lutaIniciada) return;
+      if (!adversarioAtual || !adversarioAtual.sprites) return;
+      if (iaAndandoDirecao || iaOcupadoGolpe || iaDefendendo || iaPulando || adversarioAtual.estado === "caido" || adversarioAtual.estado === "tomando_dano") {
+        return;
+      }
+      quadroGingaAdversario = (quadroGingaAdversario + 1) % 2;
+      iaDefinirSprite(quadroGingaAdversario === 0 ? "parado_1" : "parado_2", !adversarioViradoDireita);
+    }, 420);
+
+    loopIA = setInterval(() => {
+      if (areaJogo.classList.contains("oculto") || transicaoAtiva || !lutaIniciada) return;
+      if (!adversarioAtual || !adversarioAtual.sprites) return;
+      if (iaOcupadoGolpe || iaPulando || adversarioAtual.estado === "caido" || adversarioAtual.estado === "tomando_dano") {
+        return;
+      }
+
+      const xAdv = sincronizarPosXAdversario();
+      const distanciaX = Math.abs(xAdv - posX);
+
+      if (jogadorEstaUsandoRasteira() && distanciaX < 210 && Math.random() < 0.75) {
+        iaPularParaDesviar();
+        return;
+      }
+
+      if (jogadorEstaAtacando() && distanciaX < 155 && Math.random() < 0.65) {
+        iaDefenderAtaque();
+        return;
+      }
+
+      iaDefendendo = false;
+
+      if (distanciaX > IA_ALCANCE_GOLPE_PX) {
+        iaAndandoDirecao = xAdv > posX ? "esquerda" : "direita";
+        iaIndiceAndar = iaIndiceAndar === 0 ? 1 : 0;
+        const poseAndar = iaIndiceAndar === 0 ? "andar_1" : "andar_2";
+        iaDefinirSprite(poseAndar, iaAndandoDirecao === "esquerda");
+        return;
+      }
+
+      iaAndandoDirecao = null;
+      if (Math.random() < 0.55) {
+        iaExecutarGolpe();
+      }
+    }, IA_INTERVALO_MS);
+
+    loopMovimentoIA = setInterval(() => {
+      if (areaJogo.classList.contains("oculto") || transicaoAtiva || !lutaIniciada) return;
+      if (!iaAndandoDirecao || iaOcupadoGolpe || iaPulando || iaDefendendo) return;
+      if (!adversarioAtual || adversarioAtual.estado === "caido" || adversarioAtual.estado === "tomando_dano") {
+        iaAndandoDirecao = null;
+        return;
+      }
+
+      const larguraRingue = elRingue.clientWidth || 430;
+      const larguraAdv = elAdversarioCont.offsetWidth || 130;
+      const limiteEsquerdo = 15;
+      const limiteDireito = Math.max(limiteEsquerdo, larguraRingue - larguraAdv - 15);
+      const margemMinimaEntreLutadores = 68;
+
+      const xAtual = sincronizarPosXAdversario();
+      if (iaAndandoDirecao === "esquerda") {
+        const proximoX = Math.max(limiteEsquerdo, xAtual - IA_VELOCIDADE_PX);
+        if (proximoX > posX + margemMinimaEntreLutadores) {
+          iaPosX = proximoX;
+          elAdversarioCont.style.left = `${iaPosX}px`;
+        } else {
+          iaAndandoDirecao = null;
+        }
+      } else if (iaAndandoDirecao === "direita") {
+        const proximoX = Math.min(limiteDireito, xAtual + IA_VELOCIDADE_PX);
+        if (proximoX < posX + (elContainer.offsetWidth || 130) + margemMinimaEntreLutadores) {
+          iaPosX = proximoX;
+          elAdversarioCont.style.left = `${iaPosX}px`;
+        }
+      }
+    }, IA_PASSO_LOOP_MS);
+  }
+
+  function pararIAInimiga() {
+    if (loopIA !== null) {
+      clearInterval(loopIA);
+      loopIA = null;
+    }
+    if (loopMovimentoIA !== null) {
+      clearInterval(loopMovimentoIA);
+      loopMovimentoIA = null;
+    }
+    if (loopGingaIA !== null) {
+      clearInterval(loopGingaIA);
+      loopGingaIA = null;
+    }
+    iaAndandoDirecao = null;
+    iaOcupadoGolpe = false;
+    iaDefendendo = false;
+    iaPulando = false;
+  }
+
+  function cancelarEsperaRound() {
+    if (timerFallbackRound !== null) {
+      clearTimeout(timerFallbackRound);
+      timerFallbackRound = null;
+    }
+    audioLocucao.onended = null;
+  }
+
+  function liberarInicioDaLuta() {
+    if (lutaIniciada || areaJogo.classList.contains("oculto")) return;
+    cancelarEsperaRound();
+    lutaIniciada = true;
+    ocultarRingGirlsRound();
+
+    const avisoEl = document.getElementById("aviso_round");
+    if (avisoEl) {
+      avisoEl.classList.add("oculto");
+    }
+
+    if (!mudoAtivo && audioFundoLuta.paused) {
+      audioFundoLuta.play().catch(() => {});
+    }
+
+    iniciarIAInimiga();
+    atualizarMovimento();
+  }
+
+  function iniciarSonsDaLuta() {
+    cancelarEsperaRound();
+    cancelarTransicaoIntro();
+    pararAudio(audioIntro);
+    pararAudio(audioFundoLuta);
+
+    lutaIniciada = false;
+    pararIAInimiga();
+    pararRotinaCaminhada();
+    iniciarComutacao("parado", 420);
+    exibirRingGirlsRound();
+
+    const avisoEl = document.getElementById("aviso_round");
+    if (avisoEl) {
+      avisoEl.textContent = "ROUND ONE - FIGHT!";
+      avisoEl.classList.remove("oculto");
+    }
+
+    if (mudoAtivo) {
+      timerFallbackRound = setTimeout(liberarInicioDaLuta, 1400);
+      return;
+    }
+
+    audioLocucao.onended = () => {
+      liberarInicioDaLuta();
+    };
+
+    tocarSeguro(audioLocucao).then((tocou) => {
+      if (lutaIniciada || areaJogo.classList.contains("oculto")) return;
+      if (tocou) {
+        const duracaoMs = (Number.isFinite(audioLocucao.duration) && audioLocucao.duration > 0)
+          ? (audioLocucao.duration * 1000) + 250
+          : 2600;
+        timerFallbackRound = setTimeout(liberarInicioDaLuta, duracaoMs);
+      } else {
+        timerFallbackRound = setTimeout(liberarInicioDaLuta, 1800);
+      }
+    });
+  }
+
+  setInterval(() => {
+    if (!areaJogo.classList.contains("oculto") && !transicaoAtiva) {
+      atualizarOrientacaoLutadores();
+    }
+  }, 80);
+
+  atualizarBulbosVida();
+  atualizarHudPontuacao();
+  marcarBotaoLutador(lutadorAtual.id);
+  mostrarMiniaturaGingando(lutadorAtual.id);
+  aplicarAlturaRingGirlDireita(152);
+
+  window.selecionarLutador = selecionarLutador;
+  window.selecionarCenario = selecionarCenario;
+  window.alternarMudo = alternarMudo;
+  window.voltarSelecao = voltarSelecao;
+  window.tratarErroSprite = tratarErroSprite;
+  window.iniciarAnimacaoPlateia = iniciarAnimacaoPlateia;
+  window.pararAnimacaoPlateia = pararAnimacaoPlateia;
+})();
+</script>
+</body>
+</html>
+
