@@ -1,28 +1,36 @@
+Ferratech Boxe Fight — Código Limpo (V4 Mobile)
+
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Ringue - Seleção, Cenários e Áudios</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Ferratech Boxe Fight</title>
 <style>
   * {
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
     margin: 0;
     padding: 0;
   }
 
-  body {
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     background-color: #090d16;
+  }
+
+  body {
     color: #fff;
     font-family: Arial, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
-    overflow: hidden;
   }
 
   #app_boxe {
@@ -30,12 +38,69 @@
     width: 100%;
     max-width: 430px;
     height: 100vh;
-    max-height: 765px;
+    max-height: 100%;
+    aspect-ratio: 9 / 16;
     background: #111827;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     border: 2px solid #334155;
+  }
+
+  /* MODO CONTROLE REMOTO HORIZONTAL (TV) */
+  #app_boxe.modo-controle-tv {
+    max-width: 100vw;
+    max-height: 100vh;
+    aspect-ratio: auto;
+    border: none;
+  }
+
+  #app_boxe.modo-controle-tv #ringue {
+    display: none !important;
+  }
+
+  #app_boxe.modo-controle-tv #controles {
+    height: 100%;
+    padding: 20px 32px;
+    background: radial-gradient(circle at center, #1e293b, #090d16);
+    border-top: none;
+  }
+
+  #app_boxe.modo-controle-tv .dpad {
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(3, 58px);
+    gap: 8px;
+  }
+
+  #app_boxe.modo-controle-tv .btn {
+    font-size: 24px;
+    border-radius: 14px;
+  }
+
+  #app_boxe.modo-controle-tv .btn-acao {
+    width: 96px;
+    height: 96px;
+    font-size: 16px;
+  }
+
+  #barra_controle_tv {
+    display: none;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid #475569;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #app_boxe.modo-controle-tv #barra_controle_tv {
+    display: flex;
   }
 
   .tela-selecao {
@@ -94,18 +159,10 @@
   }
 
   @keyframes gingaMiniatura {
-    0%, 100% {
-      transform: translateY(0px) rotate(-3deg) scaleX(1);
-    }
-    25% {
-      transform: translateY(-4px) rotate(2deg) scaleX(1.03);
-    }
-    50% {
-      transform: translateY(1px) rotate(3deg) scaleX(0.98);
-    }
-    75% {
-      transform: translateY(-4px) rotate(-2deg) scaleX(1.02);
-    }
+    0%, 100% { transform: translateY(0px) rotate(-3deg) scaleX(1); }
+    25% { transform: translateY(-4px) rotate(2deg) scaleX(1.03); }
+    50% { transform: translateY(1px) rotate(3deg) scaleX(0.98); }
+    75% { transform: translateY(-4px) rotate(-2deg) scaleX(1.02); }
   }
 
   .gingando {
@@ -113,12 +170,8 @@
   }
 
   @keyframes balancoRingue {
-    0%, 100% {
-      transform: translateY(0px) rotate(-1.5deg);
-    }
-    50% {
-      transform: translateY(-3px) rotate(1.5deg);
-    }
+    0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+    50% { transform: translateY(-3px) rotate(1.5deg); }
   }
 
   .balancando-ringue {
@@ -217,7 +270,9 @@
 
   .acoes-topo {
     display: flex;
-    gap: 6px;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .btn-mini {
@@ -225,9 +280,14 @@
     color: #fff;
     border: 1px solid #64748b;
     border-radius: 6px;
-    padding: 5px 8px;
-    font-size: 11px;
+    padding: 5px 7px;
+    font-size: 10px;
     cursor: pointer;
+  }
+
+  .btn-mini.destaque-tv {
+    border-color: #38bdf8;
+    color: #7dd3fc;
   }
 
   .painel-vidas {
@@ -341,7 +401,7 @@
 
   #lutador_container {
     position: absolute;
-    bottom: 160px;
+    bottom: 25%;
     left: 90px;
     width: 130px;
     height: 165px;
@@ -368,7 +428,7 @@
 
   #adversario_container {
     position: absolute;
-    bottom: 160px;
+    bottom: 25%;
     right: 75px;
     width: 130px;
     height: 165px;
@@ -469,6 +529,11 @@
 <body>
 <div id="app_boxe">
 
+  <div id="barra_controle_tv">
+    <span>🎮 Modo Controle TV Ativo</span>
+    <button class="btn-mini destaque-tv" onclick="alternarModoControleTV(false)">Voltar Tela Normal</button>
+  </div>
+
   <!-- ETAPA 1: ESCOLHA DO LUTADOR -->
   <div id="tela_lutador" class="tela-selecao">
     <h2>1. Escolha seu Lutador</h2>
@@ -532,6 +597,7 @@
             <strong id="hud_cenario">-</strong> • <span id="status_id">-</span>
           </div>
           <div class="acoes-topo">
+            <button class="btn-mini destaque-tv" id="btn_modo_tv" onclick="alternarModoControleTV()">Controle TV</button>
             <button class="btn-mini" id="btn_som" onclick="alternarMudo()">Som: ON</button>
             <button class="btn-mini" onclick="voltarSelecao()">Menu</button>
           </div>
@@ -569,18 +635,16 @@
       <div id="lutador_container">
         <img
           id="lutador_sprite"
-          src=""
+          src="imagens/rocky_parado_1.png"
           alt="Lutador"
-          onerror="tratarErroSprite(this, lutadorAtual)"
         >
       </div>
 
       <div id="adversario_container">
         <img
           id="adversario_sprite"
-          src=""
+          src="imagens/jax_parado_1.png"
           alt="Adversário"
-          onerror="tratarErroSprite(this, adversarioAtual)"
         >
       </div>
     </div>
@@ -758,6 +822,7 @@
   let timerGingaAdversario = null;
   let quadroGingaAdversario = 0;
 
+  const appBoxe            = document.getElementById("app_boxe");
   const telaLutador        = document.getElementById("tela_lutador");
   const telaCenario        = document.getElementById("tela_cenario");
   const areaJogo           = document.getElementById("area_jogo");
@@ -768,6 +833,17 @@
   const elAdversarioSprite = document.getElementById("adversario_sprite");
   const elStatus           = document.getElementById("status_id");
   const elPreviewGinga     = document.getElementById("preview_ginga");
+
+  // Anexo seguro de handlers de erro de imagem sem variaveis de escopo globais inline
+  if (elPreviewGinga) {
+    elPreviewGinga.addEventListener("error", function() { tratarErroSprite(this, lutadorAtual); });
+  }
+  if (elSprite) {
+    elSprite.addEventListener("error", function() { tratarErroSprite(this, lutadorAtual); });
+  }
+  if (elAdversarioSprite) {
+    elAdversarioSprite.addEventListener("error", function() { tratarErroSprite(this, adversarioAtual); });
+  }
 
   let lutaIniciada = false;
   let transicaoAtiva = false;
@@ -780,6 +856,107 @@
   let piroletaDirecaoHorizontal = null;
   let piroletaDescendoAtaque = false;
   let piroletaIntervaloAnim = null;
+
+  // --- RESPONSIVIDADE E PISO PROPORCIONAL ---
+  function obterPisoAtual() {
+    if (!elRingue) return 160;
+    const ringueHeight = elRingue.clientHeight || 400;
+    return Math.round(ringueHeight * 0.25);
+  }
+
+  function atualizarPosicoesPiso() {
+    const piso = obterPisoAtual();
+    if (elContainer && !piroletaAtiva && lutadorAtual.estado !== "caido") {
+      elContainer.style.bottom = `${piso}px`;
+    }
+    if (elAdversarioCont && adversarioAtual.estado !== "caido" && adversarioAtual.estado !== "no_ar") {
+      elAdversarioCont.style.bottom = `${piso}px`;
+    }
+  }
+
+  window.addEventListener("resize", atualizarPosicoesPiso);
+
+  // --- MODO CONTROLE REMOTO HORIZONTAL (TV) ---
+  function alternarModoControleTV(forcarEstado = null) {
+    if (!appBoxe) return;
+    const ativar = forcarEstado !== null ? Boolean(forcarEstado) : !appBoxe.classList.contains("modo-controle-tv");
+    appBoxe.classList.toggle("modo-controle-tv", ativar);
+
+    if (ativar && screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("landscape").catch(() => {});
+    } else if (!ativar && screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (_) {}
+    }
+    setTimeout(atualizarPosicoesPiso, 100);
+  }
+
+  function despacharComandoControle(acao, ativo) {
+    const agora = Date.now();
+
+    if (ativo) {
+      if (acao === "baixo") {
+        ultimoToqueBaixo = agora;
+        prontoParaFrenteRasteira = false;
+      } else if (acao === "frente") {
+        if (agora - ultimoToqueBaixo <= TEMPO_JANELA_COMBO) {
+          prontoParaFrenteRasteira = true;
+        }
+        ultimoToqueFrente = agora;
+      } else if (acao === "soco") {
+        if (piroletaAtiva) {
+          executarAtaqueDescendoPiroleta("soco");
+          return;
+        }
+        if (!areaJogo.classList.contains("oculto") && !estadoMovimentoEspecial && lutaIniciada) {
+          if (ultimoToqueFrente > 0 && (agora - ultimoToqueFrente <= TEMPO_JANELA_COMBO + 250)) {
+            ultimoToqueFrente = 0;
+            estadoTeclas.soco = false;
+            executarCortaFogo();
+            return;
+          }
+        }
+      } else if (acao === "chute") {
+        if (piroletaAtiva) {
+          executarAtaqueDescendoPiroleta("chute");
+          return;
+        }
+        if (!areaJogo.classList.contains("oculto") && !estadoMovimentoEspecial) {
+          if (prontoParaFrenteRasteira && (agora - ultimoToqueFrente <= TEMPO_JANELA_COMBO)) {
+            prontoParaFrenteRasteira = false;
+            ultimoToqueBaixo = 0;
+            ultimoToqueFrente = 0;
+            estadoTeclas.chute = false;
+            executarRasteira();
+            return;
+          }
+          if (ultimoToqueFrente > 0 && (agora - ultimoToqueFrente <= TEMPO_JANELA_COMBO + 250)) {
+            ultimoToqueFrente = 0;
+            prontoParaFrenteRasteira = false;
+            estadoTeclas.chute = false;
+            executarVoadora();
+            return;
+          }
+        }
+      }
+    }
+
+    if (acao === "arremesso") {
+      if (ativo) executarArremesso();
+      return;
+    }
+    if (Object.prototype.hasOwnProperty.call(estadoTeclas, acao)) {
+      estadoTeclas[acao] = Boolean(ativo);
+      const btnEl = document.getElementById(`btn_${acao}`);
+      if (btnEl) btnEl.classList.toggle("ativo", Boolean(ativo));
+      atualizarMovimento();
+    }
+  }
+
+  window.FerratechControle = {
+    enviarComando: despacharComandoControle,
+    ativarModoControle: () => alternarModoControleTV(true),
+    desativarModoControle: () => alternarModoControleTV(false)
+  };
 
   function obterAudioContextWeb() {
     if (mudoAtivo) return null;
@@ -1056,7 +1233,7 @@
       imgDir.style.objectFit = "contain";
     }
     if (rgDir) {
-      rgDir.style.bottom = "162px";
+      rgDir.style.bottom = `${obterPisoAtual() + 2}px`;
     }
   }
 
@@ -1112,10 +1289,12 @@
     if (rgEsq) {
       rgEsq.style.opacity = "1";
       rgEsq.style.transform = "translateX(0)";
+      rgEsq.style.bottom = `${obterPisoAtual() + 15}px`;
     }
     if (rgDir) {
       rgDir.style.opacity = "1";
       rgDir.style.transform = "translateX(0)";
+      rgDir.style.bottom = `${obterPisoAtual() + 2}px`;
     }
     camada.style.display = "block";
     camada.style.opacity = "1";
@@ -1246,6 +1425,8 @@
 
   function tratarTuboJogadorZerado() {
     limparEstadoPiroleta();
+    estadoMovimentoEspecial = false;
+    bloqueado = false;
     tubosPerdidosJogador += 1;
     lutaIniciada = false;
     pararIAInimiga();
@@ -1271,6 +1452,8 @@
 
   function tratarTuboAdversarioZerado() {
     limparEstadoPiroleta();
+    estadoMovimentoEspecial = false;
+    bloqueado = false;
     tubosVencidosAdversario += 1;
     lutaIniciada = false;
     pararIAInimiga();
@@ -1336,16 +1519,14 @@
     const ehAdversario = alvo.id === adversarioAtual.id;
     const imgAlvo = ehAdversario ? elAdversarioSprite : elSprite;
 
-    imgAlvo.dataset.fallbackTentado = "";
-    imgAlvo.src = alvo.sprites.dano || alvo.sprites.parado_1;
+    definirSpriteSeguro(imgAlvo, alvo.sprites.dano || alvo.sprites.parado_1, alvo);
     imgAlvo.style.transform = ehAdversario ? "scaleX(-1)" : "scaleX(1)";
 
     setTimeout(() => {
       if (areaJogo.classList.contains("oculto")) return;
       if (alvo.estado === "tomando_dano") {
         alvo.estado = "parado";
-        imgAlvo.dataset.fallbackTentado = "";
-        imgAlvo.src = alvo.sprites.parado_1;
+        definirSpriteSeguro(imgAlvo, alvo.sprites.parado_1, alvo);
       }
     }, 320);
   }
@@ -1358,10 +1539,16 @@
     const imgAlvo = ehAdversario ? elAdversarioSprite : elSprite;
     const contAlvo = ehAdversario ? elAdversarioCont : elContainer;
 
-    imgAlvo.dataset.fallbackTentado = "";
-    imgAlvo.src = alvo.sprites.caido || alvo.sprites.dano || alvo.sprites.parado_1;
+    if (!ehAdversario) {
+      limparEstadoPiroleta();
+      estadoMovimentoEspecial = false;
+      bloqueado = true;
+    }
+
+    definirSpriteSeguro(imgAlvo, alvo.sprites.caido || alvo.sprites.dano || alvo.sprites.parado_1, alvo);
     imgAlvo.style.transform = ehAdversario ? "scaleX(-1)" : "scaleX(1)";
 
+    const piso = obterPisoAtual();
     if (ehAdversario && contAlvo) {
       const atualX = sincronizarPosXAdversario();
       const maxLeft = Math.max(15, (elRingue.clientWidth || 430) - (contAlvo.offsetWidth || 130) - 15);
@@ -1373,7 +1560,7 @@
     }
 
     if (contAlvo) {
-      contAlvo.style.bottom = "132px";
+      contAlvo.style.bottom = `${Math.max(0, piso - 28)}px`;
     }
     if (elStatus) {
       elStatus.textContent = `${alvo.prefixo}_caido`;
@@ -1381,12 +1568,13 @@
 
     setTimeout(() => {
       if (areaJogo.classList.contains("oculto")) return;
-      if (contAlvo) contAlvo.style.bottom = "160px";
+      if (contAlvo) contAlvo.style.bottom = `${obterPisoAtual()}px`;
       alvo.estado = "parado";
-      imgAlvo.dataset.fallbackTentado = "";
-      imgAlvo.src = alvo.sprites.parado_1;
-      if (!ehAdversario && !estadoMovimentoEspecial && !bloqueado && !piroletaAtiva && lutaIniciada) {
-        atualizarMovimento();
+      definirSpriteSeguro(imgAlvo, alvo.sprites.parado_1, alvo);
+      if (!ehAdversario) {
+        bloqueado = false;
+        estadoMovimentoEspecial = false;
+        if (lutaIniciada) atualizarMovimento();
       }
     }, duracaoCaidoMs);
   }
@@ -1459,11 +1647,7 @@
       subtituloEl.textContent = `Pontuação: ${pontuacaoJogador} pts • ${adversarioAtual.nome} dominado`;
     }
     if (imgVencedor) {
-      imgVencedor.onerror = () => {
-        imgVencedor.onerror = null;
-        imgVencedor.src = lutadorAtual.sprites.parado_1;
-      };
-      imgVencedor.src = lutadorAtual.sprites.vitoria || lutadorAtual.sprites.parado_1;
+      definirSpriteSeguro(imgVencedor, lutadorAtual.sprites.vitoria || lutadorAtual.sprites.parado_1, lutadorAtual);
     }
     if (nomeVencedor) {
       nomeVencedor.textContent = `${lutadorAtual.nome} • CAMPEÃO`;
@@ -1483,12 +1667,9 @@
 
         const thumb = document.createElement("img");
         thumb.id = `thumb_fita_${op.id}`;
-        thumb.src = IMAGENS_MINI_LUTADORES[op.id] || op.sprites.parado_1;
+        definirSpriteSeguro(thumb, IMAGENS_MINI_LUTADORES[op.id] || op.sprites.parado_1, op);
         thumb.alt = op.nome;
         thumb.style.cssText = "width:42px;height:42px;object-fit:cover;border-radius:4px;transition:filter 0.35s ease,transform 0.35s ease;";
-        thumb.onerror = () => {
-          thumb.src = op.sprites.parado_1;
-        };
 
         const rotulo = document.createElement("span");
         rotulo.textContent = idx === 0 ? `${op.nome} (Vencido)` : op.nome;
@@ -1584,8 +1765,7 @@
 
     const frames = [adversarioAtual.sprites.parado_1, adversarioAtual.sprites.parado_2];
     quadroGingaAdversario = 0;
-    elAdversarioSprite.dataset.fallbackTentado = "";
-    elAdversarioSprite.src = frames[0];
+    definirSpriteSeguro(elAdversarioSprite, frames[0], adversarioAtual);
     const hudAdv = document.getElementById("hud_adversario");
     if (hudAdv) hudAdv.textContent = adversarioAtual.nome;
 
@@ -1593,8 +1773,7 @@
       if (areaJogo.classList.contains("oculto") || transicaoAtiva) return;
       if (adversarioAtual.estado === "caido" || adversarioAtual.estado === "tomando_dano") return;
       quadroGingaAdversario = (quadroGingaAdversario + 1) % 2;
-      elAdversarioSprite.dataset.fallbackTentado = "";
-      elAdversarioSprite.src = frames[quadroGingaAdversario];
+      definirSpriteSeguro(elAdversarioSprite, frames[quadroGingaAdversario], adversarioAtual);
     }, 420);
   }
 
@@ -1606,7 +1785,7 @@
     resetarTuboAdversario();
     elAdversarioCont.style.left = "auto";
     elAdversarioCont.style.right = "75px";
-    elAdversarioCont.style.bottom = "160px";
+    elAdversarioCont.style.bottom = `${obterPisoAtual()}px`;
     elAdversarioSprite.style.transform = "scaleX(-1)";
     iniciarGingaAdversario();
     if (lutaIniciada && !areaJogo.classList.contains("oculto")) {
@@ -1632,7 +1811,7 @@
     if (!elPreviewGinga) return;
     const caminhoMini = IMAGENS_MINI_LUTADORES[chaveLutador] || IMAGENS_MINI_LUTADORES.rocky;
     elPreviewGinga.classList.remove("gingando");
-    elPreviewGinga.src = caminhoMini;
+    definirSpriteSeguro(elPreviewGinga, caminhoMini, lutadorAtual);
     elPreviewGinga.alt = `Miniatura ${chaveLutador}`;
     void elPreviewGinga.offsetWidth;
     elPreviewGinga.classList.add("gingando");
@@ -1644,7 +1823,7 @@
     montarSequenciaAdversarios(lutadorAtual.id);
     marcarBotaoLutador(lutadorAtual.id, botaoClicado);
     mostrarMiniaturaGingando(lutadorAtual.id);
-    elSprite.dataset.fallbackTentado = "";
+    definirSpriteSeguro(elSprite, lutadorAtual.sprites.parado_1, lutadorAtual);
     const nomeEscolhidoEl = document.getElementById("nome_lutador_escolhido");
     if (nomeEscolhidoEl) nomeEscolhidoEl.textContent = lutadorAtual.nome;
     iniciarIntroESegurarAteFim();
@@ -1676,7 +1855,7 @@
     bloqueado = false;
     estadoMovimentoEspecial = false;
     elContainer.style.left = posX + "px";
-    elContainer.style.bottom = "160px";
+    elContainer.style.bottom = `${obterPisoAtual()}px`;
 
     resetarVidasLuta();
     carregarAdversarioDaSequencia(0);
@@ -1690,6 +1869,7 @@
     const comDerrotaLoop = Boolean(opcoes && opcoes.comDerrotaLoop);
     lutaIniciada = false;
     transicaoAtiva = false;
+    alternarModoControleTV(false);
     limparEstadoPiroleta();
     cancelarEsperaRound();
     cancelarTransicaoIntro();
@@ -1722,11 +1902,42 @@
     atualizarEstadoTonto();
   }
 
-  function tratarErroSprite(imgEl, refLutador = lutadorAtual) {
-    if (!imgEl || imgEl.dataset.fallbackTentado) return;
-    imgEl.dataset.fallbackTentado = "1";
-    const alvo = refLutador && refLutador.sprites ? refLutador : lutadorAtual;
-    imgEl.src = alvo.sprites.parado_1;
+  const SPRITE_PLACEHOLDER_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="130" height="165" viewBox="0 0 130 165">' +
+    '<rect x="35" y="25" width="60" height="120" rx="14" fill="#334155" stroke="#facc15" stroke-width="3"/>' +
+    '<circle cx="65" cy="45" r="16" fill="#facc15"/>' +
+    '</svg>'
+  );
+
+  function definirSpriteSeguro(imgEl, urlDesejada, alvoLutador = null) {
+    if (!imgEl) return;
+    const alvo = alvoLutador && alvoLutador.sprites
+      ? alvoLutador
+      : (imgEl.id === "adversario_sprite" ? adversarioAtual : lutadorAtual);
+    const fallbackParado = alvo && alvo.sprites ? alvo.sprites.parado_1 : SPRITE_PLACEHOLDER_SVG;
+    imgEl.dataset.tentativasErro = "0";
+    imgEl.dataset.fallbackAlvo = fallbackParado;
+    imgEl.src = urlDesejada || fallbackParado;
+  }
+
+  function tratarErroSprite(imgEl, refLutador = null) {
+    if (!imgEl) return;
+    const alvo = refLutador && refLutador.sprites
+      ? refLutador
+      : (imgEl.id === "adversario_sprite" ? adversarioAtual : lutadorAtual);
+    const tentativas = Number(imgEl.dataset.tentativasErro || "0");
+    const fallbackParado = (alvo && alvo.sprites && alvo.sprites.parado_1) || imgEl.dataset.fallbackAlvo || "";
+
+    if (tentativas === 0 && fallbackParado && !String(imgEl.src || "").endsWith(fallbackParado)) {
+      imgEl.dataset.tentativasErro = "1";
+      imgEl.src = fallbackParado;
+      return;
+    }
+
+    if (tentativas <= 1) {
+      imgEl.dataset.tentativasErro = "2";
+      imgEl.src = SPRITE_PLACEHOLDER_SVG;
+    }
   }
 
   let timerAnimacao = null;
@@ -1740,6 +1951,11 @@
     if (!el) return 0;
     const r = el.getBoundingClientRect();
     return r.left + r.width / 2;
+  }
+
+  function obterDirecaoParaAdversario() {
+    if (!elContainer || !elAdversarioCont) return jogadorViradoDireita;
+    return obterCentroX(elAdversarioCont) >= obterCentroX(elContainer);
   }
 
   function atualizarOrientacaoLutadores() {
@@ -1757,7 +1973,7 @@
     }
 
     if (!lutadorAtual || lutadorAtual.estado !== "caido") {
-      if (!piroletaAtiva && !estadoMovimentoEspecial && !bloqueado && !direcaoCaminhadaAtual) {
+      if (!piroletaAtiva && !estadoMovimentoEspecial && !bloqueado) {
         elSprite.style.transform = jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)";
       }
     }
@@ -1793,15 +2009,13 @@
     const frames = [lutadorAtual.sprites.parado_1, lutadorAtual.sprites.parado_2];
 
     elSprite.dataset.poseAtual = "";
-    elSprite.dataset.fallbackTentado = "";
     elSprite.style.transform = jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)";
-    elSprite.src = frames[0];
+    definirSpriteSeguro(elSprite, frames[0], lutadorAtual);
     if (elStatus) elStatus.textContent = `${lutadorAtual.id}_${tipo}_1`;
 
     timerAnimacao = setInterval(() => {
       quadroAtual = (quadroAtual + 1) % 2;
-      elSprite.dataset.fallbackTentado = "";
-      elSprite.src = frames[quadroAtual];
+      definirSpriteSeguro(elSprite, frames[quadroAtual], lutadorAtual);
       if (elStatus) elStatus.textContent = `${lutadorAtual.id}_${tipo}_${quadroAtual + 1}`;
     }, intervaloMs);
   }
@@ -1819,9 +2033,8 @@
     pararComutacao();
     const idCompleto = `${lutadorAtual.id}_${chavePose}`;
     elSprite.dataset.poseAtual = idCompleto;
-    elSprite.dataset.fallbackTentado = "";
     elSprite.style.transform = inverterHorizontal ? "scaleX(-1)" : "scaleX(1)";
-    elSprite.src = lutadorAtual.sprites[chavePose] || lutadorAtual.sprites.gancho || lutadorAtual.sprites.parado_1;
+    definirSpriteSeguro(elSprite, lutadorAtual.sprites[chavePose] || lutadorAtual.sprites.gancho || lutadorAtual.sprites.parado_1, lutadorAtual);
     if (elStatus) elStatus.textContent = idCompleto;
   }
 
@@ -1835,7 +2048,7 @@
     piroletaDescendoAtaque = false;
     if (elContainer) {
       elContainer.classList.remove("piroleta-ativa");
-      elContainer.style.bottom = "160px";
+      elContainer.style.bottom = `${obterPisoAtual()}px`;
     }
     if (elSprite) {
       elSprite.style.transform = jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)";
@@ -1857,8 +2070,8 @@
 
     const deslocamentoDireito = piroletaDirecaoHorizontal === "frente";
     const sentidoX = deslocamentoDireito ? 1 : -1;
-    const pisoBase = 160;
-    const alturaMaximaPulo = 265;
+    const pisoBase = obterPisoAtual();
+    const alturaMaximaPulo = pisoBase + 105;
     const distanciaHorizontalTotal = 115;
     const duracaoTotalMs = 640;
     const duracaoSubidaMs = 280;
@@ -1869,9 +2082,8 @@
       elContainer.classList.add("piroleta-ativa");
     }
     if (elSprite) {
-      elSprite.dataset.fallbackTentado = "";
       elSprite.dataset.poseAtual = `${lutadorAtual.id}_piroleta_${piroletaDirecaoHorizontal}`;
-      elSprite.src = lutadorAtual.sprites.pulo || lutadorAtual.sprites.parado_1;
+      definirSpriteSeguro(elSprite, lutadorAtual.sprites.pulo || lutadorAtual.sprites.parado_1, lutadorAtual);
     }
     if (elStatus) {
       elStatus.textContent = `${lutadorAtual.id}_piroleta_${piroletaDirecaoHorizontal}`;
@@ -1881,6 +2093,7 @@
     piroletaIntervaloAnim = setInterval(() => {
       if (areaJogo.classList.contains("oculto") || !piroletaAtiva) {
         limparEstadoPiroleta();
+        estadoMovimentoEspecial = false;
         return;
       }
 
@@ -1944,12 +2157,11 @@
     piroletaDescendoAtaque = true;
     const golpeNormalizado = tipoGolpe === "chute" ? "chute" : "soco";
     const poseAtaque = golpeNormalizado === "chute" ? "voadora" : "gancho";
-    const viradoDir = piroletaDirecaoHorizontal === "frente" ? true : piroletoOuViradoAdversario();
+    const viradoDir = obterDirecaoParaAdversario();
 
     if (elSprite) {
-      elSprite.dataset.fallbackTentado = "";
       elSprite.dataset.poseAtual = `${lutadorAtual.id}_piroleta_${golpeNormalizado}`;
-      elSprite.src = lutadorAtual.sprites[poseAtaque] || lutadorAtual.sprites[golpeNormalizado] || lutadorAtual.sprites.parado_1;
+      definirSpriteSeguro(elSprite, lutadorAtual.sprites[poseAtaque] || lutadorAtual.sprites[golpeNormalizado] || lutadorAtual.sprites.parado_1, lutadorAtual);
       elSprite.style.transform = viradoDir ? "scaleX(1)" : "scaleX(-1)";
     }
     if (elStatus) {
@@ -1978,11 +2190,6 @@
     return true;
   }
 
-  function piroletoOuViradoAdversario() {
-    if (!elContainer || !elAdversarioCont) return jogadorViradoDireita;
-    return obterCentroX(elAdversarioCont) >= obterCentroX(elContainer);
-  }
-
   const VELOCIDADE_CAMINHADA_PX = 4;
   const INTERVALO_PASSO_MS = 35;
   const INTERVALO_TROCA_SPRITE_MS = 160;
@@ -2006,21 +2213,15 @@
     return true;
   }
 
-  function aplicarQuadroCaminhada(direcao) {
+  function aplicarQuadroCaminhada() {
     atualizarOrientacaoLutadores();
     const framesAndar = [lutadorAtual.sprites.andar_1, lutadorAtual.sprites.andar_2];
     const srcFrame = framesAndar[indiceQuadroAndar] || lutadorAtual.sprites.parado_1;
     const nomeFrame = `${lutadorAtual.id}_andar_${indiceQuadroAndar + 1}`;
 
     elSprite.dataset.poseAtual = nomeFrame;
-    elSprite.dataset.fallbackTentado = "";
-    elSprite.src = srcFrame;
-
-    const andandoParaDireita = direcao === "frente";
-    const viradoCorreto = andandoParaDireita === jogadorViradoDireita;
-    elSprite.style.transform = viradoCorreto
-      ? (jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)")
-      : (jogadorViradoDireita ? "scaleX(-1)" : "scaleX(1)");
+    definirSpriteSeguro(elSprite, srcFrame, lutadorAtual);
+    elSprite.style.transform = jogadorViradoDireita ? "scaleX(1)" : "scaleX(-1)";
     if (elStatus) elStatus.textContent = nomeFrame;
   }
 
@@ -2059,7 +2260,7 @@
     pararComutacao();
     direcaoCaminhadaAtual = direcaoDesejada;
     indiceQuadroAndar = 0;
-    aplicarQuadroCaminhada(direcaoDesejada);
+    aplicarQuadroCaminhada();
 
     loopSpriteCaminhada = setInterval(() => {
       if (!podeCaminharAgora() || obterDirecaoCaminhadaDesejada() !== direcaoDesejada) {
@@ -2068,7 +2269,7 @@
         return;
       }
       indiceQuadroAndar = indiceQuadroAndar === 0 ? 1 : 0;
-      aplicarQuadroCaminhada(direcaoDesejada);
+      aplicarQuadroCaminhada();
     }, INTERVALO_TROCA_SPRITE_MS);
 
     loopDeslocamentoCaminhada = setInterval(() => {
@@ -2087,13 +2288,6 @@
   const estadoTeclas = { cima: false, baixo: false, frente: false, tras: false, soco: false, chute: false };
   let posX = 90;
   let bloqueado = false;
-
-  function obterPisoAtual() {
-    const inlineBottom = parseInt(elContainer.style.bottom, 10);
-    if (!Number.isNaN(inlineBottom)) return inlineBottom;
-    const computedBottom = parseInt(getComputedStyle(elContainer).bottom, 10);
-    return Number.isNaN(computedBottom) ? 160 : computedBottom;
-  }
 
   function colisaoGolpeValida(elAtacante, elAlvo, atacanteViradoDireita, alcanceExtraPx = 12) {
     if (!elAtacante || !elAlvo) return false;
@@ -2172,11 +2366,12 @@
       elContainer.style.left = `${posX}px`;
     }
 
+    const pisoBase = obterPisoAtual();
     if (alturaPulo !== null) {
-      elContainer.style.bottom = `${alturaPulo}px`;
+      elContainer.style.bottom = `${pisoBase + (alturaPulo - 160)}px`;
       setTimeout(() => {
         if (!areaJogo.classList.contains("oculto") && !piroletaAtiva) {
-          elContainer.style.bottom = "160px";
+          elContainer.style.bottom = `${pisoBase}px`;
         }
       }, Math.floor(duracaoMs * 0.6));
     }
@@ -2231,6 +2426,7 @@
     const loopAscensao = setInterval(() => {
       if (areaJogo.classList.contains("oculto")) {
         clearInterval(loopAscensao);
+        estadoMovimentoEspecial = false;
         return;
       }
       const decorrido = Date.now() - inicioMs;
@@ -2278,7 +2474,7 @@
     aplicarDano(DANO_ARREMESSO, "adversario");
     adicionarPontos(100, "ARREMESSO");
 
-    const baseAdv = 160;
+    const baseAdv = obterPisoAtual();
     const inicioArremesso = Date.now();
     const duracaoArco = 460;
     const xInicialAdv = sincronizarPosXAdversario();
@@ -2290,6 +2486,7 @@
     const loopArco = setInterval(() => {
       if (areaJogo.classList.contains("oculto")) {
         clearInterval(loopArco);
+        estadoMovimentoEspecial = false;
         return;
       }
       const t = Math.min(1, (Date.now() - inicioArremesso) / duracaoArco);
@@ -2438,11 +2635,7 @@
     }
 
     if (estadoTeclas.soco) {
-      if (estadoTeclas.baixo) {
-        executarGanchoParabolico();
-        return;
-      }
-      if (estadoTeclas.cima) {
+      if (estadoTeclas.baixo || estadoTeclas.cima) {
         executarGanchoParabolico();
         return;
       }
@@ -2480,24 +2673,24 @@
     iniciarComutacao("parado", 420);
   }
 
+  // Multi-touch seguro e preciso para telas sensíveis a toque
   function vincularBotao(idElemento, chave) {
     const btn = document.getElementById(idElemento);
     if (!btn) return;
+
     const pressionar = (e) => {
-      e.preventDefault();
-      estadoTeclas[chave] = true;
-      btn.classList.add("ativo");
-      atualizarMovimento();
+      if (e.cancelable) e.preventDefault();
+      despacharComandoControle(chave, true);
     };
     const soltar = (e) => {
-      e.preventDefault();
-      estadoTeclas[chave] = false;
-      btn.classList.remove("ativo");
-      atualizarMovimento();
+      if (e.cancelable) e.preventDefault();
+      despacharComandoControle(chave, false);
     };
 
-    btn.addEventListener("touchstart", pressionar);
-    btn.addEventListener("touchend", soltar);
+    btn.addEventListener("touchstart", pressionar, { passive: false });
+    btn.addEventListener("touchend", soltar, { passive: false });
+    btn.addEventListener("touchcancel", soltar, { passive: false });
+
     btn.addEventListener("mousedown", pressionar);
     btn.addEventListener("mouseup", soltar);
     btn.addEventListener("mouseleave", soltar);
@@ -2628,7 +2821,7 @@
     if (elAdversarioCont) {
       elAdversarioCont.style.left = "auto";
       elAdversarioCont.style.right = "75px";
-      elAdversarioCont.style.bottom = "160px";
+      elAdversarioCont.style.bottom = `${obterPisoAtual()}px`;
     }
     if (elAdversarioSprite) {
       elAdversarioSprite.style.transform = "scaleX(-1)";
@@ -2637,8 +2830,7 @@
 
   function iaDefinirSprite(chavePose, virarParaEsquerda = true) {
     if (!adversarioAtual || !adversarioAtual.sprites || !elAdversarioSprite) return;
-    elAdversarioSprite.dataset.fallbackTentado = "";
-    elAdversarioSprite.src = adversarioAtual.sprites[chavePose] || adversarioAtual.sprites.parado_1;
+    definirSpriteSeguro(elAdversarioSprite, adversarioAtual.sprites[chavePose] || adversarioAtual.sprites.parado_1, adversarioAtual);
     elAdversarioSprite.style.transform = virarParaEsquerda ? "scaleX(-1)" : "scaleX(1)";
   }
 
@@ -2651,11 +2843,11 @@
     iaPulando = true;
     adversarioAtual.estado = "no_ar";
     iaDefinirSprite("pulo", !adversarioViradoDireita);
-    elAdversarioCont.style.bottom = "235px";
+    elAdversarioCont.style.bottom = `${obterPisoAtual() + 75}px`;
 
     setTimeout(() => {
       if (areaJogo.classList.contains("oculto")) return;
-      elAdversarioCont.style.bottom = "160px";
+      elAdversarioCont.style.bottom = `${obterPisoAtual()}px`;
     }, 320);
 
     setTimeout(() => {
@@ -2925,6 +3117,7 @@
     }
   }, 80);
 
+  atualizarPosicoesPiso();
   atualizarBulbosVida();
   atualizarHudPontuacao();
   marcarBotaoLutador(lutadorAtual.id);
@@ -2934,12 +3127,21 @@
   window.selecionarLutador = selecionarLutador;
   window.selecionarCenario = selecionarCenario;
   window.alternarMudo = alternarMudo;
+  window.alternarModoControleTV = alternarModoControleTV;
   window.voltarSelecao = voltarSelecao;
   window.tratarErroSprite = tratarErroSprite;
   window.iniciarAnimacaoPlateia = iniciarAnimacaoPlateia;
   window.pararAnimacaoPlateia = pararAnimacaoPlateia;
 })();
 </script>
+<style>
+  .dpad .btn {
+    touch-action: none;
+  }
+  .grupo-acoes .btn-acao {
+    touch-action: none;
+  }
+</style>
 </body>
 </html>
 
